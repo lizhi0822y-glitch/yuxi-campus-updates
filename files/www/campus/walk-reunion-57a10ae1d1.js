@@ -1,7 +1,7 @@
 function window52Home(){leave()}
 const Reunion=(()=>{
 'use strict';
-/* Recess, V57. All mesh coordinates and motion samples come from the five embedded GLB files. */
+/* Recess, V59. All mesh coordinates and motion samples come from the five embedded GLB files. */
 const roster=[
  {id:'Tabby',label:'小橘猫',tint:'#ffdda7'},
  {id:'Bunny',label:'小白兔',tint:'#ffd8d6'},
@@ -175,11 +175,13 @@ let selfAnimal=2,third=false,follow=3.13,mixCam=0,arm=0,headAngle=0,locomotion=0
 let room=null,status52='',owner=false,selected=2,invitation='',peekTimer=0,hover=-1,working=false,previews,previewFrame=0;
 let assets=null,loaded=false,modelLoading=null;
 const root52=new T.Group();
-root52.name='V57';
+root52.name='V59';
 const inRoom=()=>!!room;
 const online=()=>mode==='play'||mode==='panel'&&origin==='play';
 function angleDiff(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 function changeView(){
+ if(Kart58.driving()){tip('按 F 下车后再使用',1200);return}
+
  if(player.fly){tip('请先按 F 回到地面');return}
  third=!third;
  if(third)ensure().catch(problem);
@@ -209,12 +211,14 @@ function motion(dx,ds,move,run,dt){
  if(move>.0001||(!third&&!photoMode)||guided)headAngle+=angleDiff(target-headAngle)*(1-Math.exp(-dt*15));
 }
 function wave(){
+ if(Kart58.driving()){tip('按 F 下车后再使用',1200);return}
+
  if(player.fly||!player.grounded)return;
  if(!third&&!room&&!photoMode)changeView();
  wavingUntil=performance.now()+2310;waveCount=(waveCount+1)%65536;locomotion=4;
  if(!third&&!photoMode)tip('挥了挥手',1100);
 }
-function problem(e){console.error(e);third=false;tip('角色加载失败，请使用完整的 V57 文件重新打开。')}
+function problem(e){console.error(e);third=false;tip('角色加载失败，请使用完整的 V59 文件重新打开。')}
 function key(e){
  if(mode!=='play'||e.altKey||e.metaKey||e.ctrlKey)return false;
  const k=e.code;
@@ -296,6 +300,8 @@ function trace(a,b,r=0,labels=false){
  return end;
 }
 function togglePhoto(){
+ if(Kart58.driving()){tip('按 F 下车后再使用',1200);return}
+
  if(player.fly){tip('按 F 回到地面再合影');return}
  resetControls();guided=null;
  if(photoMode){photoMode=null;savePhoto=false;$('#hud').classList.remove('photo52');arm=0;mixCam=third?1:0}
@@ -309,6 +315,7 @@ function looking(x,y){
  photoMode.yaw+=x*.005;photoMode.pitch=sat(photoMode.pitch-y*.004,-1.16,.41);return true;
 }
 function camera52(dt){
+ if(Kart58.driving()){Kart58.camera(dt);return false}
  if(player.fly){arm=0;mixCam=0;return false}
  const p=player,aim=photoMode?1:+third;
  if(!photoMode){
@@ -384,12 +391,12 @@ function title52(p,entry,host){
  p.text=text;p.host=host;p.tag.visible=false;p.aspect=a.width/a.height;p.tag.name='Name56';
  p.group.add(p.tag);
 }
-function nameplate56(p,me,len,x,y,s){
+function nameplate56(p,me,len,x,y,s,riding=false){
  const person=room?.members?.find(m=>m.animal===p.i);
  if(p.tag)p.tag.visible=false;
  if(!person||photoMode||me&&!third||len>=12)return;
  const eye=cam.position;
- const h=heights[p.i]+.09+.53*p.model.position.y;
+ const h=riding?(heights[p.i]+.09)*.8+.17:heights[p.i]+.09+.53*p.model.position.y;
  const point=V(x,y+h,-s),dist=eye.distanceTo(point);
  // Project this label at the current FOV so the text stays legible on desktop and when zooming.
  const pixel=2*Math.tan(cam.fov*Math.PI/360)*dist/Math.max(360,window.innerHeight);
@@ -437,6 +444,7 @@ function drive(p,move,wave,dt){
 
 }
 function rosterUpdate(members){
+ Kart58.sync(members);
  if(!loaded)return;
  for(const p of assets){
   const entry=members.find(m=>m.animal===p.i);
@@ -475,6 +483,9 @@ function update(dt){
   const [x,y,s,rot,m,w]=pose;
   g.position.set(x,y,-s);g.rotation.y=PI-rot;
   const len=cam.position.distanceTo(g.position);
+  const onKart=!me&&Kart58.placeRemote(pal.i,x,y,s,rot,dt);
+  pal.model.visible=pal.shade.visible=!onKart;
+  if(onKart){nameplate56(pal,me,len,x,y,s,true);continue}
   if(!me&&len<1.48){g.visible=false;continue}
   const floor=m===3?floorAt(x,s,y)[0]:y;
   pal.shade.position.y=.024+floor-y;
@@ -551,7 +562,7 @@ function showCount(r){
 }
 function payload(r,op,options){
  const m=mode==='play'?locomotion:0;
- return {op,options,token:r.token,code:r.code,seq:++r.seq,sent:Date.now(),pose:[player.x,player.y,player.s,headAngle,m,waveCount,+player.fly]};
+ return {op,options,token:r.token,code:r.code,seq:++r.seq,sent:Date.now(),kart:Kart58.wire(),pose:[player.x,player.y,player.s,Kart58.driving()?player.yaw:headAngle,Kart58.driving()?0:m,waveCount,+player.fly]};
 }
 async function pulse(r){
  if(!r||room!==r||r.pending)return;
@@ -581,7 +592,7 @@ async function changeRoom(options){
 function forgetHash(){
  if(/^#room=/.test(location.hash))try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
 }
-function leave(){
+function leave(){Kart58.reset();
  if(photoMode)togglePhoto();
  if(root52)root52.visible=false;
  if(room){
@@ -660,6 +671,7 @@ function init(){
  $('#snap52').onclick=$('#out52').onclick=togglePhoto;
  $('#take52').onclick=()=>savePhoto=true;
  screen3.addEventListener('wheel',e=>{
+  if(Kart58.driving())return;
   if(mode!=='play'||player.fly||!third&&!photoMode)return;
   e.preventDefault();
   const scale=Math.exp(sat(e.deltaY*(e.deltaMode?16:1),-200,200)*.00136);
@@ -739,7 +751,7 @@ function lobby(p){
  const epoch=++attempt52;
  status52='';blocked52=[];selected=selfAnimal;working=false;
  $('#pt').textContent='校门口见';
- p.innerHTML=`<div class="intro52"><span>选个小伙伴</span><small>V57　·　每间最多 5 人</small></div>
+ p.innerHTML=`<div class="intro52"><span>选个小伙伴</span><small>V59　·　每间最多 5 人</small></div>
  <div id="yard52" aria-busy="true"><div id="pals52">${art52.map((n,i)=>`<button type="button" data-pick52="${i}" aria-label="${n}"><span>${n}</span></button>`).join('')}</div></div>
  <form id="form52"><div class="tabs52"><button id="create52" type="button">创建房间</button><button id="join52" type="button">加入房间</button></div>
  <div class="fields52"><label>你的昵称<input id="nick52" type="text" maxlength="20" placeholder="头顶显示的名字" autocomplete="off" spellcheck="false"></label>
@@ -795,7 +807,7 @@ function panel(id,p){
   $('#pt').textContent='角色与视角';
   p.innerHTML=`<div class="small52">独自返校　·　选一只动物，切到第三人称查看</div><div class="grid">${art52.map((name,i)=>`<button class="${i===selfAnimal?'on':''}" data-solo52="${i}">${name}</button>`).join('')}</div><button class="cta" id="soloCam52">${third?'切回第一人称':'切到第三人称'}</button><div class="small52">V 切换人称　·　H 挥手　·　P 合影　·　R 角色</div>`;
   for(const el of $$('[data-solo52]'))el.onclick=()=>{
-   selfAnimal=+el.dataset.solo52;try{localStorage.setItem(sid+'animal',String(selfAnimal))}catch{}
+   Kart58.remove();selfAnimal=+el.dataset.solo52;try{localStorage.setItem(sid+'animal',String(selfAnimal))}catch{}
    if(player.fly)fly();third=true;ensure().catch(problem);viewStatus();previousPanel='';closePanel();
   };
   $('#soloCam52').onclick=()=>{if(player.fly)fly();changeView();previousPanel='';closePanel()};return;
@@ -867,6 +879,6 @@ function refreshParty(){
  $('#netHint52').textContent=room.retry?'正在重连…':room.locked?'房间已锁，暂停加入':status52||'同一条链接可以发给四位同学。';
 }
 
-return {init,key,looking,entered,leave,closing,panel,after,motion,update,invited,togglePhoto,inRoom,photo:()=>!!photoMode,webgl:()=>online()&&(!!room||third||mixCam>0||!!photoMode)};
+return {init,key,looking,kartFace:y=>{headAngle=y},kartSkin:()=>selfAnimal,kartEnsure:ensure,kartModels:()=>assets,kartTrace:trace,entered,leave,closing,panel,after,motion,update,invited,togglePhoto,inRoom,photo:()=>!!photoMode,webgl:()=>online()&&(Kart58.visibleArea()||!!room||third||mixCam>0||!!photoMode)};
 
 })();
