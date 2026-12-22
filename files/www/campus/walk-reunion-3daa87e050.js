@@ -1,7 +1,7 @@
 function window52Home(){leave()}
 const Reunion=(()=>{
 'use strict';
-/* Recess, V59. All mesh coordinates and motion samples come from the five embedded GLB files. */
+/* Recess, V60. All mesh coordinates and motion samples come from the five embedded GLB files. */
 const roster=[
  {id:'Tabby',label:'小橘猫',tint:'#ffdda7'},
  {id:'Bunny',label:'小白兔',tint:'#ffd8d6'},
@@ -175,7 +175,7 @@ let selfAnimal=2,third=false,follow=3.13,mixCam=0,arm=0,headAngle=0,locomotion=0
 let room=null,status52='',owner=false,selected=2,invitation='',peekTimer=0,hover=-1,working=false,previews,previewFrame=0;
 let assets=null,loaded=false,modelLoading=null;
 const root52=new T.Group();
-root52.name='V59';
+root52.name='V60';
 const inRoom=()=>!!room;
 const online=()=>mode==='play'||mode==='panel'&&origin==='play';
 function angleDiff(a){return Math.atan2(Math.sin(a),Math.cos(a))}
@@ -218,7 +218,7 @@ function wave(){
  wavingUntil=performance.now()+2310;waveCount=(waveCount+1)%65536;locomotion=4;
  if(!third&&!photoMode)tip('挥了挥手',1100);
 }
-function problem(e){console.error(e);third=false;tip('角色加载失败，请使用完整的 V59 文件重新打开。')}
+function problem(e){console.error(e);third=false;tip('角色加载失败，请使用完整的 V60 文件重新打开。')}
 function key(e){
  if(mode!=='play'||e.altKey||e.metaKey||e.ctrlKey)return false;
  const k=e.code;
@@ -751,7 +751,7 @@ function lobby(p){
  const epoch=++attempt52;
  status52='';blocked52=[];selected=selfAnimal;working=false;
  $('#pt').textContent='校门口见';
- p.innerHTML=`<div class="intro52"><span>选个小伙伴</span><small>V59　·　每间最多 5 人</small></div>
+ p.innerHTML=`<div class="intro52"><span>选个小伙伴</span><small>V60　·　每间最多 5 人</small></div>
  <div id="yard52" aria-busy="true"><div id="pals52">${art52.map((n,i)=>`<button type="button" data-pick52="${i}" aria-label="${n}"><span>${n}</span></button>`).join('')}</div></div>
  <form id="form52"><div class="tabs52"><button id="create52" type="button">创建房间</button><button id="join52" type="button">加入房间</button></div>
  <div class="fields52"><label>你的昵称<input id="nick52" type="text" maxlength="20" placeholder="头顶显示的名字" autocomplete="off" spellcheck="false"></label>
