@@ -508,6 +508,7 @@ function followStairs(p,dt,pace){
  }
 }
 function step(dt){
+ if(Table62.active())return;
  if(typeof Kart58!=='undefined'&&Kart58.driving()){Kart58.step(dt);return}
  let p=player;
  let side=(+!!keys.KeyD-!!keys.KeyA)+stick.x,fwd=(+!!keys.KeyW-!!keys.KeyS)-stick.y;
@@ -574,10 +575,10 @@ function resetControls(){
  for(let k in keys)keys[k]=false;
  lookID=stickID=null;stick.x=stick.y=0;$('#stick i').style.transform='';autoRun=false;$('#run').classList.remove('active')
 }
-function aim(dx,dy){if(Kart58.look(dx,dy))return;if(Reunion.looking(dx,dy))return;if(dx||dy)guided=null;player.yaw+=dx*.0032;player.pitch=sat(player.pitch-dy*.0031,player.fly?-1.5706:-1.47,1.47)}
+function aim(dx,dy){if(Table62.active())return;if(Kart58.look(dx,dy))return;if(Reunion.looking(dx,dy))return;if(dx||dy)guided=null;player.yaw+=dx*.0032;player.pitch=sat(player.pitch-dy*.0031,player.fly?-1.5706:-1.47,1.47)}
 function controls(){
  document.addEventListener('keydown',e=>{
- if(Kart58.key(e)||Reunion.key(e))return;
+ if(Table62.key(e)||Kart58.key(e)||Reunion.key(e))return;
  if(e.code==='Escape'){
  if(mode==='play')openPanel('pause');else if(mode==='panel')closePanel(false);return
  }
@@ -598,10 +599,10 @@ function controls(){
  document.addEventListener('keyup',e=>{keys[e.code]=false});
  document.addEventListener('pointerlockchange',()=>{
  let old=cameraGrab;cameraGrab=document.pointerLockElement===screen3;
- if(!cameraGrab&&old&&mode==='play'){if(Reunion.photo())Reunion.togglePhoto();else openPanel('pause')}
+ if(!cameraGrab&&old&&mode==='play'&&!Table62.active()){if(Reunion.photo())Reunion.togglePhoto();else openPanel('pause')}
  });
  document.addEventListener('mousemove',e=>{if(mode==='play'&&cameraGrab)aim(e.movementX,e.movementY)});
- screen3.onpointerdown=e=>{if(mode!=='play'||cameraGrab)return;lookID=e.pointerId;lastX=e.clientX;lastY=e.clientY;screen3.setPointerCapture(e.pointerId)};
+ screen3.onpointerdown=e=>{if(mode!=='play'||cameraGrab||Table62.active())return;lookID=e.pointerId;lastX=e.clientX;lastY=e.clientY;screen3.setPointerCapture(e.pointerId)};
  screen3.onpointermove=e=>{if(mode==='play'&&e.pointerId===lookID&&!cameraGrab){let k=e.pointerType==='touch'?1.59:1;aim((e.clientX-lastX)*k,(e.clientY-lastY)*k);lastX=e.clientX;lastY=e.clientY}};
  let joy=$('#stick');
  function joystick(e){let b=joy.getBoundingClientRect(),r=b.width*.38;let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;let l=Math.max(r,Math.hypot(x,y));

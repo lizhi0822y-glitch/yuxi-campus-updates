@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#20282a"><title>重返附中 · 校门口见 V60</title><meta name="campus-release" content="60"><meta name="robots" content="noindex,nofollow"><meta name="description" content="重回记忆里的玉溪师院附中，和老同学约在校门口。">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#20282a"><title>重返附中 · 校门口见 V63</title><meta name="campus-release" content="63"><meta name="robots" content="noindex,nofollow"><meta name="description" content="重回记忆里的玉溪师院附中，和老同学约在校门口。">
 <link rel="icon" href="/favicon.svg">
 <style id="walkCSS">@font-face{font-family:Ink;src:url("/campus/campus-a3e7d7dabb.ttf") format('truetype');font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -578,7 +578,31 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 #hud.k58riding #tips{bottom:calc(5.3% + 5.45em);pointer-events:none;font-size:14px}
 #inside #k59safe{color:#abf6e1;border-color:#93dfca8f;background:#3c8d7e26}
 
-</style></head>
+</style><style>
+#tt62{position:absolute;inset:0;pointer-events:none;color:#fffdf4;font:500 clamp(13px,1vw,17px) "Microsoft YaHei",sans-serif}
+#tt62 button{pointer-events:auto}
+#ttJoin62,#ttStop62,.ttBadge,.ttHow{position:absolute;display:flex;align-items:center;gap:10px;border:1px solid #ffffff43;border-radius:30px;padding:10px 17px;background:#102e32e8;box-shadow:0 4px 16px #071b2333;white-space:nowrap}
+#ttJoin62,.ttHow{left:50%;bottom:6.8vh;transform:translateX(-50%)}
+#ttJoin62{background:#133c3cf2;font-size:1.1em;bottom:16%;gap:14px;padding:11px 20px 11px 12px}
+#ttJoin62[disabled]{cursor:default}
+#tt62 button:enabled:hover{background:#245451}
+#tt62 kbd{font:bold 14px/24px system-ui;color:#14393b;min-width:24px;border-radius:7px;background:#ffe4a0}
+.ttBadge,#ttStop62{top:clamp(12px,4vh,42px);min-height:46px}
+.ttBadge{left:3vw;letter-spacing:.04em}
+.ttBadge b{font-weight:600}.ttBadge span{font-size:.92em;color:#e3f5eb}
+.ttBadge svg{color:#ffe2a3;width:23px}
+.ttBadge i,.ttHow i{display:block;width:1px;height:13px;background:#fff5}
+#ttStop62{right:3vw;padding:9px 17px 9px 11px}
+.ttHow{bottom:3.5vh;background:#0e2c31cb;font-size:.94em;gap:12px;padding:10px 18px}
+.ttHow svg{width:18px;color:#ffe29b}.ttHow strong{color:#ffebba;font-weight:500}
+.ttPlaying62 #world{cursor:none}
+#hud.ttPlaying62>:not(#tt62){display:none!important}
+#ttPractice62{display:block;margin:12px 0 0 6px;padding:9px 16px;background:#0e3032ad;border:1px solid #fff6;letter-spacing:.07em;border-radius:22px}
+#ttRoom62{font-size:14px;gap:8px;width:100%;margin-top:7px;color:#ffedc1}
+@media(max-width:640px){.ttBadge{padding:8px 11px;gap:6px}.ttBadge b,.ttBadge i{display:none}.ttBadge span{max-width:49vw;overflow:hidden;text-overflow:ellipsis}#ttPractice62{margin:8px auto}.ttHow{bottom:5vh}}
+
+</style>
+</head>
 <body>
 <canvas id="world" aria-label="玉溪师院附中三维校园"></canvas>
 <div id="grade"></div><div id="sunwash"></div>
@@ -592,6 +616,7 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 <button id="meet52" data-panel="lobby52"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1.6c0-3.2 2.8-5.1 7-5.1s7 1.9 7 5.1V20m-.5-15.8a3.7 3.7 0 0 1 0 7.1M18 14c2.5.8 3.7 2.3 3.7 5.5"/></svg>相约返校</button>
 <button id="overlook" data-icon="map">俯瞰校园</button>
 <button id="k58start" type="button">校门领车</button>
+<button id="ttPractice62" type="button">乒乓球馆 · 单人陪练</button>
 <nav id="options"><button data-panel="time" data-icon="sun">时光设置</button><button data-panel="sound" data-icon="wave">声音设置</button><button data-panel="quality" data-icon="image">画质设置</button></nav>
 </div>
 <footer><div><button data-panel="source" data-icon="info">漫游说明</button><a href="#walk" onclick="event.preventDefault();enter(124);fieldTour(false,musicWalk)" style="color:inherit;text-decoration:none;padding:10px 5px">直走至学楼</a></div><div><span data-icon="pin">玉溪师范学院附属中学</span><small>聂耳东路 5 号</small></div><!--ICP57--></footer>
@@ -653,15 +678,15 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 <script id="walk-sound.js" defer src="/campus/walk-sound-8248157c85.js"></script>
 <script id="walk-nature.js" defer src="/campus/walk-nature-0afbbd6c4c.js"></script>
 <script id="walk-campus.js" defer src="/campus/walk-campus-5b2dc75a46.js"></script>
-<script id="walk-architecture.js" defer src="/campus/walk-architecture-1c3fd51d18.js"></script>
+<script id="walk-architecture.js" defer src="/campus/walk-architecture-49c3dc14e2.js"></script>
 <script id="walk-sports.js" defer src="/campus/walk-sports-a10f04344f.js"></script>
 <script id="walk-exterior.js" defer src="/campus/walk-exterior-c93b22b126.js"></script>
 <script id="walk-ridge.js" defer src="/campus/walk-ridge-f5fc044545.js"></script>
 <script id="walk-residence.js" defer src="/campus/walk-residence-0cab5a9551.js"></script>
 <script id="walk-stadium.js" defer src="/campus/walk-stadium-dc5e3abec2.js"></script>
 <script id="walk-courts.js" defer src="/campus/walk-courts-d5a639f971.js"></script>
-<script id="walk-movement.js" defer src="/campus/walk-movement-f678038438.js"></script>
-<script id="walk-ui.js" defer src="/campus/walk-ui-9aca31c403.js"></script>
+<script id="walk-movement.js" defer src="/campus/walk-movement-f39d4790e3.js"></script>
+<script id="walk-ui.js" defer src="/campus/walk-ui-32d16e0de6.js"></script>
 <script id="walk-optics.js" defer src="/campus/walk-optics-41d1da6da4.js"></script>
 <script id="walk-ambient.js" defer src="/campus/walk-ambient-ba326bf811.js"></script>
 <script id="walk-visibility.js" defer src="/campus/walk-visibility-37c6a2f50c.js"></script>
@@ -670,9 +695,10 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 <script id="walk-places.js" defer src="/campus/walk-places-e5a0c71182.js"></script>
 <script id="walk-rooms.js" defer src="/campus/walk-rooms-ac9c413075.js"></script>
 <script type="application/json" id="walk-animals">{"Bunny":"/campus/Bunny-a6b6770161.glb","Corgi":"/campus/Corgi-098fe64240.glb","Penguin":"/campus/Penguin-d46b120508.glb","RedPanda":"/campus/RedPanda-9447ba2fa5.glb","Tabby":"/campus/Tabby-da80dcfdc8.glb"}</script>
-<script id="walk-reunion.js" defer src="/campus/walk-reunion-3daa87e050.js"></script>
-<script id="walk-kart.js" defer src="/campus/walk-kart-c0e719fbd0.js"></script>
-<script id="walk-play.js" defer src="/campus/walk-play-85fec3c91c.js"></script>
+<script id="walk-reunion.js" defer src="/campus/walk-reunion-a2406893b2.js"></script>
+<script id="walk-kart.js" defer src="/campus/walk-kart-de741abeae.js"></script>
+<script id="walk-table.js" defer src="/campus/walk-table-00c4099550.js"></script>
+<script id="walk-play.js" defer src="/campus/walk-play-57aea90ca7.js"></script>
 
 <!--
 The MIT License

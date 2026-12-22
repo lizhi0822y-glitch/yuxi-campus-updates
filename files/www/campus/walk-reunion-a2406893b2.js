@@ -1,7 +1,7 @@
 function window52Home(){leave()}
 const Reunion=(()=>{
 'use strict';
-/* Recess, V60. All mesh coordinates and motion samples come from the five embedded GLB files. */
+/* Recess, V63. All mesh coordinates and motion samples come from the five embedded GLB files. */
 const roster=[
  {id:'Tabby',label:'小橘猫',tint:'#ffdda7'},
  {id:'Bunny',label:'小白兔',tint:'#ffd8d6'},
@@ -175,7 +175,7 @@ let selfAnimal=2,third=false,follow=3.13,mixCam=0,arm=0,headAngle=0,locomotion=0
 let room=null,status52='',owner=false,selected=2,invitation='',peekTimer=0,hover=-1,working=false,previews,previewFrame=0;
 let assets=null,loaded=false,modelLoading=null;
 const root52=new T.Group();
-root52.name='V60';
+root52.name='V63';
 const inRoom=()=>!!room;
 const online=()=>mode==='play'||mode==='panel'&&origin==='play';
 function angleDiff(a){return Math.atan2(Math.sin(a),Math.cos(a))}
@@ -218,7 +218,7 @@ function wave(){
  wavingUntil=performance.now()+2310;waveCount=(waveCount+1)%65536;locomotion=4;
  if(!third&&!photoMode)tip('挥了挥手',1100);
 }
-function problem(e){console.error(e);third=false;tip('角色加载失败，请使用完整的 V60 文件重新打开。')}
+function problem(e){console.error(e);third=false;tip('角色加载失败，请使用完整的 V63 文件重新打开。')}
 function key(e){
  if(mode!=='play'||e.altKey||e.metaKey||e.ctrlKey)return false;
  const k=e.code;
@@ -315,6 +315,7 @@ function looking(x,y){
  photoMode.yaw+=x*.005;photoMode.pitch=sat(photoMode.pitch-y*.004,-1.16,.41);return true;
 }
 function camera52(dt){
+ if(typeof Table62!=='undefined'&&Table62.active()){Table62.camera();return false}
  if(Kart58.driving()){Kart58.camera(dt);return false}
  if(player.fly){arm=0;mixCam=0;return false}
  const p=player,aim=photoMode?1:+third;
@@ -443,30 +444,86 @@ function drive(p,move,wave,dt){
  p.model.rotation.z=mix(p.model.rotation.z,airborne?.031:0,1-Math.exp(-13*dt));
 
 }
-function rosterUpdate(members){
+function rosterUpdate(members,serverNow){
  Kart58.sync(members);
  if(!loaded)return;
+ const now=performance.now();
  for(const p of assets){
   const entry=members.find(m=>m.animal===p.i);
   if(!entry?.pose){p.samples.length=0;p.stamp=-1;continue}
   if(p.actor!==entry.id){p.samples.length=0;p.actor=entry.id;p.stamp=-1}
   if(p.stamp>=entry.stamp)continue;
-  const now=performance.now(),q=entry.pose;
-  const prior=p.samples.at(-1);
-  if(prior&&(Math.hypot(q[0]-prior.q[0],q[1]-prior.q[1],q[2]-prior.q[2])>3.3||now-prior.at>550))p.samples.length=0;
-  p.samples.push({q,at:now});p.stamp=entry.stamp;
-  if(p.samples.length>8)p.samples.shift();
-
+  const q=entry.pose,stamp=entry.stamp,previous=p.samples.at(-1);
+  const kart=entry.kart?.[0]===2,speed=kart?Math.abs(entry.kart[5]):0;
+  const gap=stamp-p.stamp;
+  let time=stamp+sat(entry.dt63||0,-56,56);
+  if(previous&&time<=previous.at)time=Math.max(stamp,previous.at+1);
+  // Clock offset comes from server replies. Packet arrival jitter must not change playback speed.
+  const offset=now-(Number.isFinite(serverNow)?serverNow:stamp);
+  let reset=!previous||gap>670||now-p.received>730||p.riding!==kart;
+  if(!reset){
+   const old=previous.q,delta=Math.hypot(q[0]-old[0],q[1]-old[1],q[2]-old[2]);
+   // Normal driving can cover several metres in one network interval.
+   const limit=kart?Math.max(3.3,1.55+(time-previous.at)*.001*Math.min(27,Math.max(p.speed61,speed)+5)):Math.max(3.3,gap*.009);
+   reset=delta>limit;
+  }
+  if(reset){
+   p.samples.length=0;p.draw63=null;p.offset=offset;p.lastFrame=now;
+   p.period61=78;p.jitter61=0;p.buffer61=118;p.cursor=now-offset-p.buffer61;
+  }else{
+   p.offset+=sat(offset-p.offset,-40,40)*.1;
+   const elapsed=now-p.received;
+   const variation=Math.max(Math.abs(gap-p.period61),Math.abs(elapsed-p.period61));
+   p.jitter61=mix(p.jitter61,Math.min(160,variation),.16);
+   p.period61=mix(p.period61,sat(gap,35,200),.13);
+   const target=sat(1.38*p.period61+1.72*p.jitter61,100,228);
+   p.buffer61=mix(p.buffer61,target,target>p.buffer61?.3:.08);
+  }
+  p.samples.push({q,at:time});p.stamp=stamp;
+  p.riding=kart;p.received=now;p.speed61=speed;
+  if(p.samples.length>12)p.samples.shift();
  }
 }
 function snapshot(p,now){
  const a=p.samples;
  if(!a.length)return null;
- const at=now-142;
+ const frame=Math.max(0,now-p.lastFrame);p.lastFrame=now;
+ const goal=now-p.offset-p.buffer61;
+ // Keep the playback clock monotonic. Slowly close the gap instead of snapping on each reply.
+ const error=goal-(p.cursor+frame);
+ if(frame>450||Math.abs(error)>480)p.cursor=goal;
+ else p.cursor+=frame*(1+sat(error/330,-.15,.15));
+ const at=p.cursor;
  while(a.length>2&&a[1].at<=at)a.shift();
- const x=a[0],y=a[1]||x,u=sat((at-x.at)/Math.max(1,y.at-x.at));
+ const x=a[0],y=a[1]||x,span=Math.max(1,y.at-x.at);
+ let u=sat((at-x.at)/span);
  const o=x.q,v=y.q;
- return [mix(o[0],v[0],u),mix(o[1],v[1],u),mix(o[2],v[2],u),o[3]+angleDiff(v[3]-o[3])*u,v[4],v[5]];
+ // Only bridge very brief gaps, with a tight distance budget. Never predict a stopped car.
+ if(y!==x&&at>y.at&&span>=30&&(p.riding?p.speed61>.25:v[4]===1||v[4]===2)){
+  const d=Math.hypot(v[0]-o[0],v[1]-o[1],v[2]-o[2]);
+  if(d>.001)u+=Math.min((at-y.at)/span,38/span,.55,(p.riding?.76:.19)/d);
+ }
+ const result=[mix(o[0],v[0],u),mix(o[1],v[1],u),mix(o[2],v[2],u),o[3]+angleDiff(v[3]-o[3])*Math.min(1,u),v[4],v[5]];
+ // A late packet can leave a large distance for one frame. Spread only that
+ // catch-up over the next few frames. Explicit resets already clear draw63.
+ const last=p.draw63;
+ if(last&&frame<90){
+  const d=Math.hypot(result[0]-last[0],result[1]-last[1],result[2]-last[2]);
+  const budget=(p.riding?Math.max(6,p.speed61*1.39):7.75)*.001*frame+.004;
+  if(d>budget&&d<(p.riding?3.5:1.35)){
+   for(let j=0;j<3;j++)result[j]=mix(last[j],result[j],budget/d);
+  }
+ }
+ p.draw63=result;
+ return result;
+}
+function netDelay61(elapsed,active){
+ return active?Math.max(8,66-elapsed):152;
+}
+function stats61(r){
+ if(activePanel!=='party')return;
+ const label=$('#netStats61');
+ if(label)label.textContent=r.retry?'正在重连':Number.isFinite(r.rtt)?'服务器往返 '+Math.round(r.rtt)+' ms':'正在测量';
 }
 function update(dt){
  root52.visible=false;
@@ -478,7 +535,9 @@ function update(dt){
  for(const pal of assets){
   const me=selfAnimal===pal.i;
   const pose=me&&visible?[player.x,player.y,player.s,headAngle,locomotion,waveCount]:!me&&room?snapshot(pal,now):null;
-  const g=pal.group;g.visible=!!pose;
+  const g=pal.group;
+  if(!me&&typeof Table62!=='undefined'&&Table62.seated(pal.i)){g.visible=false;continue}
+  g.visible=!!pose;
   if(!pose)continue;
   const [x,y,s,rot,m,w]=pose;
   g.position.set(x,y,-s);g.rotation.y=PI-rot;
@@ -486,7 +545,10 @@ function update(dt){
   const onKart=!me&&Kart58.placeRemote(pal.i,x,y,s,rot,dt);
   pal.model.visible=pal.shade.visible=!onKart;
   if(onKart){nameplate56(pal,me,len,x,y,s,true);continue}
-  if(!me&&len<1.48){g.visible=false;continue}
+  if(!me){
+   pal.tooNear63=len<(pal.tooNear63?1.52:1.42);
+   if(pal.tooNear63){g.visible=false;continue}
+  }
   const floor=m===3?floorAt(x,s,y)[0]:y;
   pal.shade.position.y=.024+floor-y;
   pal.shade.material.opacity=.69*sat(1-(y-floor)*.72);
@@ -505,7 +567,7 @@ async function request(q,leaving=false){
 
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),5800);
  try{
-  const res=await fetch(new URL('room52', location.href),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(q),keepalive:leaving,signal:ac.signal});
+  const res=await fetch(new URL('room52', location.href),{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',priority:'high',body:JSON.stringify(q),keepalive:leaving,signal:ac.signal});
   if(res.status===429&&q.op==='tick')throw Error('请稍候');
   if(res.status>=500)throw Error('网络繁忙');
   if(!res.headers.get('Content-Type')?.includes('application/json'))throw Error('房间暂时没有连上，请稍候再试');
@@ -543,7 +605,10 @@ function receive(r,msg){
  r.members=msg.members.map(({id,name,animal})=>({id,name,animal}));
  if(period!==r.settings.period){setTime(r.settings.period);Sound.period();invalidate()}
  try{globalThis.Music?.ensemble(r.settings)}catch(e){console.warn(e)}
- rosterUpdate(msg.members);
+ r.near61=msg.members.some(m=>!!m.pose);
+ clearTimeout(r.expire61);
+ rosterUpdate(msg.members,msg.now);
+ if(typeof Table62!=='undefined')Table62.receive(msg,r);
  if(changedPeople||changed||oldHost!==r.host||oldLock!==r.locked){
   showCount(r);
   if(activePanel==='party')refreshParty();
@@ -561,27 +626,32 @@ function showCount(r){
  $('#teamText52').textContent=(r.locked?'已锁':'邀请')+' · '+r.code+'　'+r.members.length+'/5';
 }
 function payload(r,op,options){
- const m=mode==='play'?locomotion:0;
- return {op,options,token:r.token,code:r.code,seq:++r.seq,sent:Date.now(),kart:Kart58.wire(),pose:[player.x,player.y,player.s,Kart58.driving()?player.yaw:headAngle,Kart58.driving()?0:m,waveCount,+player.fly]};
+ const m=mode==='play'&&!(typeof Table62!=='undefined'&&Table62.active())?locomotion:0;
+ return {op,options,token:r.token,code:r.code,seq:++r.seq,sent:Date.now(),sample63:Math.round(performance.now()),tt:typeof Table62!=='undefined'?Table62.wire():null,kart:Kart58.wire(),pose:[player.x,player.y,player.s,Kart58.driving()?player.yaw:headAngle,Kart58.driving()?0:m,waveCount,+player.fly]};
 }
 async function pulse(r){
  if(!r||room!==r||r.pending)return;
  r.pending=true;clearTimeout(r.timer);
+ const started=performance.now();
  try{
   const q=payload(r,'tick'),brief=JSON.stringify(q.pose.map(n=>Math.round(n*100)));
   r.rest=brief===r.previousPose?(r.rest||0)+1:0;r.previousPose=brief;
   const msg=await request(q);
   if(room!==r)return;
+  r.rtt=performance.now()-started;
   if(r.retry){r.retry=0;showCount(r);hint('已重新连接')}
+  stats61(r);
   receive(r,msg);
  }catch(e){
   if(room!==r)return;
   r.retry++;
-  if(r.retry===2){hint('连接中断，正在重连…');rosterUpdate([]);$('#teamText52').textContent='重新连接中'}
+  if(r.retry===1)r.expire61=setTimeout(()=>{if(room===r&&r.retry)rosterUpdate([])},2500);
+  if(r.retry===2){hint('连接中断，正在重连…');$('#teamText52').textContent='重新连接中'}
+  stats61(r);
  }
  r.pending=false;
  const backoff=navigator.onLine===false?6000:Math.min(4800,400*2**Math.min(4,r.retry-1))+Math.random()*200;
- const delay=r.retry?backoff:document.hidden?3800:mode==='panel'?620:r.rest>16?152:64;
+ const delay=r.retry?backoff:document.hidden?3800:mode==='panel'?620:typeof Table62!=='undefined'&&Table62.active()?Math.max(8,43-(performance.now()-started)):netDelay61(performance.now()-started,r.rest<=16||r.near61||Kart58.driving());
  if(room===r)r.timer=setTimeout(()=>pulse(r),delay);
 }
 async function changeRoom(options){
@@ -593,11 +663,12 @@ function forgetHash(){
  if(/^#room=/.test(location.hash))try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
 }
 function leave(){Kart58.reset();
+ if(typeof Table62!=='undefined')Table62.clear();
  if(photoMode)togglePhoto();
  if(root52)root52.visible=false;
  if(room){
   const old=room;room=null;owner=false;status52='';
-  clearTimeout(old.timer);clearTimeout(old.confirmTimer);
+  clearTimeout(old.timer);clearTimeout(old.confirmTimer);clearTimeout(old.expire61);
   request({op:'leave',code:old.code,token:old.token},true).catch(()=>{});
   rosterUpdate([]);invitation='';forgetHash();
   try{globalThis.Music?.ensemble(null)}catch{}
@@ -751,7 +822,7 @@ function lobby(p){
  const epoch=++attempt52;
  status52='';blocked52=[];selected=selfAnimal;working=false;
  $('#pt').textContent='校门口见';
- p.innerHTML=`<div class="intro52"><span>选个小伙伴</span><small>V60　·　每间最多 5 人</small></div>
+ p.innerHTML=`<div class="intro52"><span>选个小伙伴</span><small>V63　·　每间最多 5 人</small></div>
  <div id="yard52" aria-busy="true"><div id="pals52">${art52.map((n,i)=>`<button type="button" data-pick52="${i}" aria-label="${n}"><span>${n}</span></button>`).join('')}</div></div>
  <form id="form52"><div class="tabs52"><button id="create52" type="button">创建房间</button><button id="join52" type="button">加入房间</button></div>
  <div class="fields52"><label>你的昵称<input id="nick52" type="text" maxlength="20" placeholder="头顶显示的名字" autocomplete="off" spellcheck="false"></label>
@@ -818,13 +889,16 @@ function panel(id,p){
  <div id="netHint52" role="status"></div>
  <div class="rosterHead56"><span id="capacity56"></span><button type="button" id="lock56"></button></div>
  <div id="member52"></div>
+ <button id="ttRoom62" type="button">直达乒乓球馆</button>
  <div class="roomLabel52" id="holder52"></div>
  <div id="period52">${times.map((v,i)=>`<button data-clock52="${i}" style="--c:${v[2]}">${v[0]}<small>${v[1]}</small></button>`).join('')}</div>
  <div class="roomLabel52">背景音乐</div>
  <div class="tunes52">${songs52.map((n,i)=>`<button data-tune52="${i}"><small>0${i+1}</small>${n}</button>`).join('')}</div>
  <div class="tunes52"><button id="play52"></button><button id="repeat52"></button><button data-panel="sound">本机音量</button></div>
- <div class="small52">地图上只显示自己　·　按 R 再次打开房间</div>
+ <div class="small52">地图上只显示自己　·　<span id="netStats61"></span></div>
  <div class="tunes52"><button id="return52" class="cta">继续漫游</button><button id="exit52">退出房间</button></div>`;
+ $('#ttRoom62').disabled=Kart58.driving();
+ $('#ttRoom62').onclick=()=>Table62.roomDoor();
  $('#lock56').onclick=()=>changeRoom({locked:!room.locked});
  $('#copy52').onclick=copyLink;$('#link52').onclick=e=>e.target.select();
  for(const b of $$('[data-clock52]'))b.onclick=()=>changeRoom({period:+b.dataset.clock52});
@@ -838,6 +912,7 @@ function panel(id,p){
 function leaveToHome(){window52Home()}
 function refreshParty(){
  if(!room||activePanel!=='party'||!$('#member52'))return;
+ stats61(room);
  $('#link52').value=roomLink();
  const lock=$('#lock56');
  lock.hidden=!owner;lock.textContent=room.locked?'解锁房间':'锁定房间';
@@ -879,6 +954,6 @@ function refreshParty(){
  $('#netHint52').textContent=room.retry?'正在重连…':room.locked?'房间已锁，暂停加入':status52||'同一条链接可以发给四位同学。';
 }
 
-return {init,key,looking,kartFace:y=>{headAngle=y},kartSkin:()=>selfAnimal,kartEnsure:ensure,kartModels:()=>assets,kartTrace:trace,entered,leave,closing,panel,after,motion,update,invited,togglePhoto,inRoom,photo:()=>!!photoMode,webgl:()=>online()&&(Kart58.visibleArea()||!!room||third||mixCam>0||!!photoMode)};
+return {init,key,looking,near63:()=>!!room?.near61,ping62:()=>pulse(room),kartFace:y=>{headAngle=y},kartSkin:()=>selfAnimal,kartEnsure:ensure,kartModels:()=>assets,kartTrace:trace,entered,leave,closing,panel,after,motion,update,invited,togglePhoto,inRoom,photo:()=>!!photoMode,webgl:()=>online()&&((typeof Table62!=='undefined'&&Table62.active())||Kart58.visibleArea()||!!room||third||mixCam>0||!!photoMode)};
 
 })();

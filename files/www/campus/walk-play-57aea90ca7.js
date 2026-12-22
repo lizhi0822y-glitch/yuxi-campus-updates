@@ -73,7 +73,7 @@ function updatePerf(ms,delta){
  fps=samples*1000/(ms-sampleStart);
  if(showFps)$('#meter').textContent=fps.toFixed(fps<10?1:0)+' FPS　'+drawLabel()+'　'+compatibility.size.join(' × ');
  // 过滤开场、切后台、换地图和偶发编译卡顿。低帧率先收远景，再降低推荐档像素上限。
- if(changedFrames<Math.min(samples,3)){sampleStart=ms;changedFrames=samples=0;return}
+ if(changedFrames<Math.min(samples,3)&&!Table62.active()&&!Reunion.near63()){sampleStart=ms;changedFrames=samples=0;return}
  congested=fps<29?congested+1:0;headroom=fps>49?headroom+1:0;
  if(congested>=2){
  if(relax<2){relax++;viewDirty=true}
@@ -117,12 +117,13 @@ function loop(ms){
  let dt=Math.min(.105,elapsed*.001);
  t+=dt;clock.value=t;frame++;
  if(mode==='home'||mode==='panel'&&origin==='home')homeCam();else if(mode==='play')step(dt);
- Reunion.update(dt);Kart58.update(dt);
+ Reunion.update(dt);Kart58.update(dt);Table62.update(dt);
  let height=sat((cam.position.y-48)/54);
  scene.fog.density=times[period][11]*(1-.785*height);
  let fov=mode==='play'?player.lens||mix(cam.aspect<1?76:66,cam.aspect<1?83:cam.aspect<1.54?62:56,height):cam.fov;
  // 球场两段主阶按竖图构图，窄屏保留整段高度。其余俯视机位遵循原来的横幅。
  if(mode==='play'&&Kart58.driving())fov=cam.aspect<1.3?71:64;
+ if(mode==='play'&&Table62.active())fov=Table62.fov();
  const targetAspect=player.frameAspect||16/9;
  if(mode==='play'&&player.fly&&player.lens&&cam.aspect<targetAspect){
   fov=Math.min(87,360/PI*Math.atan(Math.tan(fov*PI/360)*targetAspect/cam.aspect))
@@ -158,7 +159,7 @@ async function boot(){
  await stage('正在搭建至学楼和庭院',.65);buildStudy();
  await stage('正在铺设山路和球场',.73);buildMountain();flutter();
  await stage('正在计算光影和可见范围',.81);optimizeWorld();
- await stage('正在准备校园地图',.89);setQuality(quality);setTime(1);setup();Kart58.init();
+ await stage('正在准备校园地图',.89);setQuality(quality);setTime(1);setup();Kart58.init();Table62.init();
  if(compatibility.loadChoice()&&quality!==2){
   await stage('正在准备兼容绘制',.92);await compatibility.prepare();
  }
@@ -170,6 +171,7 @@ async function boot(){
   if(location.hash==='#meet'){Reunion.invited('');return}
   if(/^#room=\d{6}$/.test(location.hash)){Reunion.invited(location.hash.slice(6));return}
   const key=location.hash.slice(1),views={grove:197,winding:198,westpass:196,gallery:163,door:164,veranda:165,roads:166,fork:167,bathview:168,bridge:169,girlentry:170,bathdoor:171,earth:172,westhall:173,plateau:175,planview:176,levelwalk:177,retaining:178,dorms:179,approach:180,bydoor:181,endview:182,diningsteps:183,turnsteps:184,sportsstairs:185,blueplan:186,blueentry:187,sportsrise:188,sportsdown:189,wallfront:190,courtstairs:191,upperstairs:192,asphalt:193,rampfoot:194,hillwalk:195,zhixue:174,stepsview:159,farstairs:160,rockturn:161,downstairs:162,hillview:157,climb:158,hillbend:159,gate:155,entry:0,library:108,deck:154,arbor:156,pavilion:120,boys:151,path:152,dormsteps:153,dining:116,stairwell:64,ball:40,girls:143,pinkhill:144,turnroad:145,rock:146,wall:147,spur:148,routeplan:149,girlsdoor:150,platform:139,gym:140,curve:141,level:142,wing:133,clinic:134,facade:135,slope:136,crest:137,rotunda:138,junction:129,bend:130,eaststeps:131,eastgate:132,axis:122,music:123,stairs:124,steps:125,road:126,return:127,plan:128,approach:122,terrace:122,walkway:125};
+  if(key==='table'){Table62.start();return}
   if(key==='kart'){Kart58.start(false);return}
   if(key==='letter'){openPanel('letter');return}
   if(key==='music'){openPanel('sound');return}
@@ -306,7 +308,7 @@ async function boot(){
   if(Object.hasOwn(views,key))enter(views[key],false)
  };
  addEventListener('hashchange',openView);
- if(firstLetter())openPanel('letter');else openView();
+ if(window.__tryTT62)Table62.start();else if(firstLetter())openPanel('letter');else openView();
  onRefresh();phase('准备就绪',1);$('#enter').disabled=false;$('#loading').style.opacity=0;setTimeout(()=>{$('#loading').hidden=true},550);
 }
 boot().catch(e=>{$('#loading span').textContent='校园载入中断，请检查网络。';const retry=document.createElement('button');retry.textContent='重新载入';retry.onclick=()=>location.reload();$('#loading').append(retry);console.error(e)})

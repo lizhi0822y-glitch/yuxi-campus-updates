@@ -743,10 +743,10 @@ function sync(entries){
   if(!m.kart||!m.pose||m.animal===Reunion.kartSkin())continue;
   const [state,x,y,s,heading,speed,steer,drift,boost,turbo,yaw,brake]=m.kart;
   let o=remotes.get(m.animal);live.add(m.animal);
-  if(!o||o.id!==m.id||o.state!==state||hypot(o.x-x,o.s-s)>6){
+  if(!o||o.id!==m.id||o.state!==state||hypot(o.lastX61-x,o.lastS61-s)>18){
     o=kart(x,y,s,heading);o.id=m.id;remotes.set(m.animal,o)
   }
-  Object.assign(o,{state,speed,steer,drift,boost,turbo,yaw,brake,goal:heading});
+  Object.assign(o,{state,speed,steer,drift,boost,turbo,yaw,brake,goal:heading,lastX61:x,lastS61:s});
   if(state===1)Object.assign(o,{x,y,s,heading})
  }
  for(const i of remotes.keys())if(!live.has(i))remotes.delete(i)
