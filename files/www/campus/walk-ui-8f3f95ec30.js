@@ -404,8 +404,10 @@ function drawMap(){
  const cream='#c4b599',roof='#ebe0c5',pave='#64705e',road='#b8b194';
  rect(-14,56,167,106,pave,0,Gate);rect(-48,124,64,100,pave);
  rect(8,153,148,55,pave);rect(36+zhiDX+zhiExtension/2,188,80+zhiExtension,39,pave);rect(77,84,181,98,pave);rect(22,60,103,50,'#8c9080');
- const curb=[...Array.from({length:36},(_,j)=>Gate.at(-103+5*j,roadAxis(-103+5*j))),[-16,15.8],[115,15.8],[179,23],[225,28]];
+ const curb=[...Array.from({length:56},(_,j)=>Gate.at(-203+5*j,roadAxis(-203+5*j))),...eastRoadMap()];
  stroke(curb,'#233429',24);stroke(curb,'#829888',13);
+ stroke(westMapFork(),'#a3ad9e',5);
+ stroke(westMapCross(),'#829888',14);
  const lot=gateParking;
  rect((lot.left+lot.right)/2,(lot.front+lot.rear)/2,lot.right-lot.left,lot.front-lot.rear,'#798b88',0,Gate);
  for(const [l,r] of lot.drives){

@@ -205,7 +205,7 @@ function floorAt(x,s,y){
 }
 function walkTo(x,s){
  let p=player;
- if(x< -244||x>354||s< -58||s>363)return false;
+ if((x< -244&&!westOpen(x,s))||x>354||s< -58||s>363)return false;
  if(p.fly){
  let v=Math.max(p.y,ground(x,s,p.y)+.08);
  if(!clearAt(x,v,s))return false;
@@ -275,8 +275,8 @@ function fly(){
  else{
  let ok=false;
  for(let r=0;r<16&&!ok;r+=.5)for(let j=0;j<16&&!ok;j++){
- let x=sat(p.x+r*Math.sin(j*.393),-244,354),s=sat(p.s+r*Math.cos(j*.393),-58,363),y=floorAt(x,s,p.y)[0];
- if(clearAt(x,y,s)){p.x=x;p.s=s;p.y=p.viewY=y;ok=true}
+ let x=sat(p.x+r*Math.sin(j*.393),-350,354),s=sat(p.s+r*Math.cos(j*.393),-58,363),y=floorAt(x,s,p.y)[0];
+ if((x>=-244||westOpen(x,s))&&clearAt(x,y,s)){p.x=x;p.s=s;p.y=p.viewY=y;ok=true}
  }
  if(!ok){tip('请飞到空旷处落地');return}
  p.fly=false;p.vy=0;p.grounded=true;tip('已回到步行模式')
@@ -374,6 +374,8 @@ function positionName(p){
  if(u< -37&&v>=112.3&&v<151)return '二食堂 · 上山路';
  if(x< -16&&s<134&&s>106&&v>112.39)return v<117?'黄楼后通道':'乒乓球馆';
  if(s>76&&s<106&&x< -24&&x>-56)return '图书馆';
+ if(u< -56&&u>=-211&&v<(u< -116?29:0)&&v>-52)return u< -173&&v<westInside(u)?'聂耳东路 · 坡底路口':u< -96&&v>=westInside(u)?'聂耳东路 · 沿墙辅路':'聂耳东路 · 下坡段';
+ if(!p.fly&&x>0&&Math.abs(s-eastAxis(x))<8.25)return x>234?'聂耳东路 · 东段':x>91?'聂耳东路 · 篮球场外':'聂耳东路 · 下操场外';
  if(onGateApron(u,v))return '聂耳东路 · 校外停车场';
  if(u>=-111&&u<=72&&v>=-37&&v<=114){
   if(v<Math.max(1,schoolEdge(u)))return '聂耳东路 · 校门';

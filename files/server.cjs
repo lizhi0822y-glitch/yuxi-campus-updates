@@ -1,4 +1,4 @@
-// V63. Serve the school and rooms from the same origin. No peer signalling.
+// V64. Serve the school and rooms from the same origin. No peer signalling.
 'use strict';
 const {createServer}=require('node:http');
 const {readFileSync,readdirSync}=require('node:fs');
@@ -65,7 +65,7 @@ function campus({prefix='/',origin='',icp='',proxy=false}={}){
   if(!path.startsWith(prefix))return send(404,{error:'请使用本次测试的完整地址'});
   const route=path.slice(prefix.length);
   if(req.method==='GET'||req.method==='HEAD'){
-   if(route==='healthz')return send(200,{ok:true,version:63});
+   if(route==='healthz')return send(200,{ok:true,version:64});
    const f=files.get(route);
    if(!f)return send(404,{error:'找不到页面'});
    if(!route&&tooMany('home'+ip,50))return send(429,{error:'请稍候再打开'});
@@ -153,7 +153,7 @@ if(require.main===module){
  if(test&&(!origin||isIP(new URL(origin).hostname)!==4||origin!=='http://'+new URL(origin).hostname+':8080'||prefix==='/'))throw Error('请输入有效的 IPv4 和临时路径');
  if(live&&(!origin.startsWith('https://')||!icp||prefix!=='/'))throw Error('请核实域名和备案号');
  const app=campus({origin,prefix,icp,proxy:live});
- app.listen(test?8080:17856,test?'0.0.0.0':'127.0.0.1',()=>console.log('V63',MODE,'ready'));
+ app.listen(test?8080:17856,test?'0.0.0.0':'127.0.0.1',()=>console.log('V64',MODE,'ready'));
  if(test)setTimeout(()=>process.exit(0),3*60*60*1000).unref();
 }
 module.exports=campus;

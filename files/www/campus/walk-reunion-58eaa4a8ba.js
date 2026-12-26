@@ -1,7 +1,7 @@
 function window52Home(){leave()}
 const Reunion=(()=>{
 'use strict';
-/* Recess, V63. All mesh coordinates and motion samples come from the five embedded GLB files. */
+/* Recess, V64. All mesh coordinates and motion samples come from the five embedded GLB files. */
 const roster=[
  {id:'Tabby',label:'小橘猫',tint:'#ffdda7'},
  {id:'Bunny',label:'小白兔',tint:'#ffd8d6'},
@@ -13,6 +13,411 @@ const roster=[
 // A deliberately narrow glTF 2.0 reader for the self-contained character files in this edition.
 // A short directional pile sampled once in bind space. It moves with each animated joint.
 // Triangles are randomised in area order so drawRange thins the full coat uniformly.
+// Recut the original five toys in their own joint spaces. The rig, texture atlas,
+// identity and networking keys stay intact. Do this before sampling the velvet.
+function sculpt64(mesh,part,k){
+ if(k===3)return chick65(mesh,part);
+ const mat=mesh.material.name,geo=mesh.geometry,{position:p,normal:n,color:c}=geo.attributes;
+ const head=part==='Head',rabbit=k===1,cat=k===0,dog=k===2;
+ const tint=(i,r,g,b)=>c.setXYZ(i,Math.min(1,c.getX(i)*r),Math.min(1,c.getY(i)*g),Math.min(1,c.getZ(i)*b));
+ const bell=(t,w)=>Math.exp(-t*t/(w*w));
+ const pupil=part.startsWith('Eye');
+ if(pupil){
+  mesh.scale.set([1.23,1.22,1.2,1.29,1.19][k],[1.03,1.02,1.01,1.07,1.00][k],1.16);
+  if(mat==='Iris')mesh.material.roughness=.33;
+ }
+ for(let i=0;i<p.count;i++){
+  let x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(x);
+  if(head){
+   if(mat==='Coat'||mat==='Wool'&&a>.29){
+    // Softer forehead, low plump cheeks, round rather than pointed side tufts.
+    const bulge=bell(y-.135,.144);
+    const sx=1.042+[.038,.058,.033,.048,.026][k]*bulge;
+    let w=1+.017*bulge;
+    if(mat==='Coat'){
+     const X=[.222,.206,.234,.201,.247][k],Y=[.144,.145,.14,.148,.152][k];
+     const glow=bell(a-X,.063)*bell(y-Y,.036)*sat((z-.06)*12);
+     c.setXYZ(i,Math.min(1,c.getX(i)+glow*.21),c.getY(i)*(1-glow*.42),c.getZ(i)*(1-glow*.28));
+    }else{x*=.969}
+    x*=sx;z*=w;
+    const nx=n.getX(i)/sx,nz=n.getZ(i)/w,ny=n.getY(i)+2*(y-.135)/(.144*.144)*(nx*x*(sx-1)+nz*z*(w-1));
+    const l=Math.hypot(nx,ny,nz)||1;n.setXYZ(i,nx/l,ny/l,nz/l);
+   }else if(mat==='Wool'){
+    if(y>.5){ // shape the forelock
+     x=x*1.17+.018;y=.535+(y-.535)*1.18;z+=.038;
+    }else if(y>.3){
+     // Lift inner brow edges and taper the outer corners.
+     const start=cat?.141:.135;
+     y-=.14*(a-start)+.008;x*=1.043;z+=.004;
+     if(cat)y-=.045*(a-.141);
+    }else if(rabbit){x*=1.10;z+=.003}
+    else{z+=.007}
+   }else if(mat==='Glass'){
+    x*=dog?.92:1.05;
+    z+=.006;
+    if(dog)y=.172+(y-.177)*.91;
+   }else if(mat==='Mouth'){
+    if(dog){
+     if(i>=450&&i<775){y=.063+1.18*(y-.061);x=x*1.14+.006;z+=.014}
+     else z+=.008;
+    }else{
+     const width=rabbit?.045:.057;
+     y+=.010*(x/width)**2;
+     x*=1.09;z+=.011;
+    }
+   }else if(mat==='Enamel'&&rabbit)z+=.008;
+  }else if(pupil){
+   if(mat==='Iris'){
+    let g=bell(y+.038,.017)*sat((z-.001)*51);
+    let shade=[[.165,.080,.015],[.14,.036,.042],[.17,.079,.012],[.018,.11,.146],[.17,.057,.023]][k];
+    c.setXYZ(i,c.getX(i)+shade[0]*g,c.getY(i)+shade[1]*g,c.getZ(i)+shade[2]*g);
+   }else if(mat==='Spark'){
+    let r=i<126?1.13:1.30,xx=i<126?-.022:.005,yy=i<126?.021:-.018;
+    x=xx+(x-xx)*r;y=yy+(y-yy)*r;z+=.0014;
+   }
+  }else if(part==='Torso'){
+   // Ease the lower half of the clothes. Conform the zips, piping and seams too.
+   let plush=bell(y-.067,.149);
+   x*=.985+.063*plush;z*=1.05+.074*plush;
+   if(y>0)y*=.845;
+   const ao=.33*sat((y-.089)/.224)+.15*bell(y-.281,.068)+.10*sat((a-.141)/.075);
+   tint(i,1-ao*.80,1-ao*.98,1-ao*.91);
+  }else if(part.startsWith('Arm')){
+   const shade=.23*sat((y+.12)/.18)+.08*sat((.08-a)/.078);
+   tint(i,1-.80*shade,1-shade,1-.93*shade);
+  }else if(part.startsWith('Foot')){
+   const shadow=.24*sat((y+.193)/.11);
+   tint(i,1-shadow*.8,1-shadow,1-shadow);
+
+  }else if(part.startsWith('Ear')){
+   if(dog&&part==='Ear.L'){
+    let fold=sat((y-.155)/.217);
+    z+=fold*fold*.083;x+=fold*fold*.034;y-=fold*fold*.045;
+   }
+   if(rabbit&&part==='Ear.R'){x-=.034*sat(y/.46);y*=.945}
+   if(cat&&part==='Ear.R'){x-=.048*sat(y/.255);y*=.91}
+  }
+  p.setXYZ(i,x,y,z);
+ }
+ geo.computeBoundingBox();geo.computeBoundingSphere();
+}
+function gesture64(joint,act,prop,data,k){
+ const idle=act==='Idle',walking=act==='Walk',s=joint.endsWith('.L')?1:-1;
+ if(prop==='position'){
+  for(let i=0;i<data.length;i+=3){
+   if(joint==='Bag'){data[i+1]*=.861;data[i+2]-=.015}
+   if(joint==='Torso'){
+    data[i+1]=.230+(data[i+1]-.25)*(idle?1.69:1.03);
+   }
+  }
+ }
+ if(prop!=='quaternion')return;
+ const q=new T.Quaternion(),e=new T.Euler(),d=new T.Quaternion();
+ for(let i=0;i<data.length;i+=4){
+  let t=i/(data.length-4),w=Math.sin(2*Math.PI*t),v=Math.sin(4*Math.PI*t);
+  let x=0,y=0,z=0;
+  if(k===3&&joint==='Head'){
+   if(idle){
+    // Look around with a very small nod. Keep the balance over both feet.
+    q.fromArray(data,i);e.setFromQuaternion(q,'YXZ');
+    e.x=e.x*.60-.031+.018*v;e.y=e.y*.75;e.z=e.z*.54+.017*w;
+    q.setFromEuler(e).toArray(data,i);continue;
+   }
+   if(act==='Wave')z=-.028;
+   if(walking)z=.015*w;
+  }else if(joint==='Head'){
+   if(idle){
+    x=-.052+.025*v;y=[.065,-.042,.015,.02,-.036][k]+w*.024;
+    z=[-.078,.082,-.103,.115,-.064][k]+.041*w;
+   }else if(walking){z=.04*w;x=-.025}
+   else if(act==='Wave'){z=.044;x=-.037}
+  }else if(joint.startsWith('Arm')){
+   if(idle){
+    x=[-.19,-.777,-.255,-.252,-.265][k]-.04*v;
+    z=s*([.039,-.59,.098,.028,.015][k]+.03*w);
+    if(k===4&&s<0){x=-.92;z=.66}
+   }else if(walking)z=s*.055;
+  }else if(joint.startsWith('Foot'))y=s*[.1,.013,.13,.14,.14][k];
+  else if(joint.startsWith('Ear'))z=(idle?.042:.03)*v*s;
+  else continue;
+  q.fromArray(data,i).multiply(d.setFromEuler(e.set(x,y,z))).toArray(data,i);
+ }
+}
+function finish64(model,k){
+ const get=j=>model.getObjectByName(j),head=get('Head'),torso=get('Torso');
+ head.scale.set([1.124,1.152,1.105,1.153,1.068][k],[1.12,1.145,1.105,1.117,1.106][k],1.104);
+ head.position.y-=[.078,.086,.078,.080,.085][k];
+ for(let key of ['R','L']){
+  const s=key==='L'?1:-1;
+  const eye=get('Eye.'+key),arm=get('Arm.'+key),ear=get('Ear.'+key);
+  eye.position.x+=s*[.014,.012,.016,.015,.016][k];
+  eye.position.y-=[.023,.025,.024,.026,.022][k];
+  eye.position.z+=[.019,.021,.029,.017,.025][k];
+  arm.position.y-=.051;arm.position.x+=.008*s;
+  arm.scale.set(1.035,.887,1.078);
+  if(k===3){
+   eye.position.set(.131*s,.21,.2795);
+   arm.position.set(.222*s,.20,.003);
+   arm.scale.set(1.011,.842,1.04);
+  }
+  if(ear){
+   ear.scale.set(1.043,k===1?.92:.98,1.06);
+   ear.position.x+=s*(k===1?.007:.017);
+  }
+ }
+ details64(k,head,torso,get);
+}
+// Merge small sewn pieces per joint to keep their draw cost bounded, including
+// the copies used by the kart and table games. No extra requests or image maps.
+function details64(k,head,torso,get){
+ const thread=new T.MeshStandardMaterial({vertexColors:true,roughness:.74,metalness:.014});
+ const bulb=new T.SphereGeometry(1,16,10);
+ const gold=0xffbb2b,navy=0x22416a,milk=0xfff5db,sky=0x4588b6,red=0xe7463b,berry=0xa72133;
+ function sew(root,pattern){
+  const pos=[],norm=[],rgb=[],indices=[],v=new T.Vector3(),m=new T.Matrix4(),nm=new T.Matrix3();
+  function piece(g,color,x,y,z,w,h,d,rx=0,ry=0,rz=0){
+   let idx=pos.length/3,col=new T.Color(color);
+   m.makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).scale(new T.Vector3(w,h,d)).setPosition(x,y,z);
+   nm.getNormalMatrix(m);
+   const {position:p,normal:n}=g.attributes;
+   for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i).applyMatrix4(m);pos.push(v.x,v.y,v.z);
+    const shade=root===torso ? 1-.21*sat((v.y-.13)/.15) : 1;
+    v.fromBufferAttribute(n,i).applyNormalMatrix(nm);norm.push(v.x,v.y,v.z);rgb.push(col.r*shade,col.g*shade,col.b*shade);
+   }
+   for(const i of g.index.array)indices.push(idx+i);
+   if(g!==bulb)g.dispose();
+  }
+  const ball=(...args)=>piece(bulb,...args);
+  function line(color,r,pts,closed=false){
+   let path=new T.CatmullRomCurve3(pts.map(pt=>new T.Vector3(...pt)),closed);
+   piece(new T.TubeGeometry(path,Math.max(9,pts.length*3),r,7,closed),color,0,0,0,1,1,1);
+  }
+  function ring(color,r,x,y,z,rx,ry,turn=0){
+   const pts=Array.from({length:24},(_,i)=>{
+    let t=i*Math.PI/12,u=rx*Math.cos(t);
+    return [x+u*Math.cos(turn),y+ry*Math.sin(t),z-u*Math.sin(turn)];
+   });
+   line(color,r,pts,true);
+  }
+  function loop(color,r,w,d,h,f){
+   const pts=Array.from({length:24},(_,i)=>{
+    let t=i*Math.PI/12;
+    return [w*Math.sin(t),h+f*Math.cos(t),d*Math.cos(t)];
+   });
+   line(color,r,pts,true);
+  }
+  pattern({ball,line,ring,loop});
+  if(!pos.length)return;
+  const g=new T.BufferGeometry();
+  for(const [attr,list] of [['position',pos],['normal',norm],['color',rgb]])g.setAttribute(attr,new T.Float32BufferAttribute(list,3));
+  g.setIndex(indices);g.computeBoundingSphere();
+  const detail=new T.Mesh(g,thread);detail.name='Felt.'+root.name;root.add(detail);
+ }
+ if(k===0){
+  sew(torso,({ball,loop,line,ring})=>{
+   loop(berry,.035,.203,.182,.273,-.032);
+   loop(0xf05441,.027,.207,.188,.282,-.031);
+   ring(0xe4a02d,.008,0,.228,.218,.021,.024);
+   ball(0xb56e12,0,.180,.225,.059,.054,.050);
+   ball(gold,0,.184,.227,.056,.054,.051);
+   ball(0xffcf40,0,.172,.227,.060,.009,.052);
+   ball(milk,-.018,.207,.270,.012,.008,.005,0,0,.61);
+   ball(0x774425,0,.154,.271,.010,.011,.004);
+   line(0x774425,.0035,[[0,.154,.273],[0,.143,.263],[0,.136,.251]]);
+  });
+ }
+ if(k===1){
+  sew(get('Ear.L'),({ball,line})=>{
+   // Daisies remain centred in the knot of the strawberry ribbon.
+   for(const d of [-1,1]){
+    ball(0xc93d5e,.022+d*.073,.107+d*.014,.050,.088,.076,.053,-.13,d*-.11,.16+d*.28);
+    ball(0xff8294,.022+d*.074,.114+d*.014,.064,.081,.071,.051,-.1,d*-.1,.16+d*.28);
+    ball(0xe45c76,.022+d*.054,.109+d*.010,.110,.038,.009,.006,0,0,.16+d*.28);
+    for(let m of [-1,1])ball(milk,.022+d*(.106-.008*m),.112+.020*d+m*.030,.111,.008,.008,.005);
+   }
+   ball(0xf66c86,.022,.104,.089,.05,.063,.051,0,0,.2);
+   for(let j=0;j<6;j++){
+    let t=j*Math.PI/3;
+    ball(0xfff7e8,.022+Math.sin(t)*.034,.104+Math.cos(t)*.034,.138,.020,.031,.016,0,0,-t);
+   }
+   ball(gold,.022,.104,.153,.024,.024,.016);
+  });
+ }
+ if(k===2){
+  sew(torso,({ball,line,loop})=>{
+   loop(0xaf3029,.034,.185,.181,.287,-.046);
+   loop(red,.032,.191,.179,.296,-.041);
+   for(let s of [-1,1])ball(0xf6543c,s*.048,.236,.201,.097,.038,.037,0,s*.32,s*.36);
+   ball(red,-.118,.249,.184,.047,.055,.043,0,-.51,-.58);
+   ball(0xeb4434,-.184,.223,.156,.076,.029,.023,0,-.46,.35);
+   ball(0xff634e,-.159,.194,.177,.070,.030,.024,0,-.59,.92);
+   // Biscuit on the overall pocket.
+   ball(0xffedbf,0,.122,.226,.047,.013,.009);
+   for(let t of [-1,1])for(let s of [-1,1])ball(milk,t*.043,.122+s*.012,.226,.014,.015,.010);
+  });
+ }
+ if(k===3){
+  // The yellow hood frames the face. Keep the head and neck free.
+  sew(torso,({ball,line,ring})=>{
+   ring(0x2e485c,.006,0,.193,.225,.013,.017);
+   line(0x23455a,.0054,[[0,.198,.218],[0,.191,.225],[0,.176,.233],[0,.162,.233]]);
+   ball(0x244a64,0,.155,.235,.047,.030,.012,0,0,.13);
+   ball(0x4b98b0,0,.157,.238,.044,.027,.013,0,0,.13);
+   for(const s of [-1,1])ball(0x32667f,.044,.149+s*.008,.233,.021,.010,.010,0,0,s*.69);
+   ball(0xfff4d5,-.018,.16,.251,.0055,.0055,.003);
+  });
+ }
+ if(k===4){
+  sew(head,({ball,ring,line})=>{
+   const brown=0x58332a;
+   for(let d of [-1,1]){
+    const turn=d*.47;
+    ring(brown,.0083,d*.164,.218,.371,.112,.104,turn);
+    ring(0xb9753b,.0032,d*.164,.217,.373,.105,.098,turn);
+    line(brown,.008,[[d*.263,.217,.322],[d*.333,.216,.250],[d*.406,.21,.137],[d*.436,.17,-.005]]);
+    ball(gold,d*.266,.219,.325,.011,.010,.009);
+   }
+   line(brown,.008,[[.065,.226,.423],[.034,.248,.43],[0,.253,.433],[-.034,.248,.43],[-.065,.226,.423]]);
+   // A tender two-leaf shoot.
+   line(0x608640,.011,[[.007,.54,.019],[.011,.597,.014],[.025,.64,.022]]);
+   ball(0x69973f,.086,.654,.015,.112,.041,.065,-.42,.18,.43);
+   ball(0x9bbf45,-.045,.637,-.001,.085,.033,.059,-.49,-.21,-.49);
+   line(0xd4db62,.005,[[.027,.63,.068],[.087,.661,.067],[.138,.68,.042]]);
+  });
+ }
+ bulb.dispose();
+}
+
+// The penguin uses the same joint names and animation clock. All geometry here
+// is in joint space so it remains attached in third person, portraits and karts.
+function chick65(mesh,part){
+ const mat=mesh.material.name,base=mesh.geometry;
+ const bell=(x,r)=>Math.exp(-x*x/(r*r));
+ const side=part.endsWith('L')?1:-1;
+ function surface(w,h,fn){
+  const g=new T.SphereGeometry(1,w,h),p=g.attributes.position,colors=[];
+  for(let i=0;i<p.count;i++){
+   const [x,y,z,red,green,blue]=fn(p.getX(i),p.getY(i),p.getZ(i));
+   p.setXYZ(i,x,y,z);colors.push(red,green,blue);
+  }
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.computeVertexNormals();
+  // Average the normals along the seam of the continuous surface.
+  const a=g.attributes.normal,b=new T.Vector3(),c=new T.Vector3();
+  for(let j=0;j<=h;j++){
+   let lo=j*(w+1),hi=lo+w;
+   if(!j||j===h){
+    for(let i=lo;i<=hi;i++)a.setXYZ(i,0,j?-1:1,0);
+   }else{
+    b.fromBufferAttribute(a,lo).add(c.fromBufferAttribute(a,hi)).normalize();
+    a.setXYZ(lo,b.x,b.y,b.z);a.setXYZ(hi,b.x,b.y,b.z);
+   }
+  }
+  g.computeBoundingBox();g.computeBoundingSphere();mesh.geometry=g;
+ }
+ if(part==='Head'&&mat==='Rubber'){mesh.removeFromParent();return}
+ if(part==='Head'&&mat==='Enamel'){
+  // A single rounded wedge. Narrow the underside and taper towards the tip.
+  surface(48,28,(x,y,z)=>{
+   const depth=sat(.5+.5*z),warm=sat(.48+.54*y-.16*z);
+   return [.055*x*(1+.218*y-.09*z),.176+.032*y-.009*z+.004*x*x,.321+.052*z,
+     .91+.08*warm,.203+.312*warm,.023+.041*warm];
+  });
+  mesh.material.roughness=.59;return;
+ }
+ if(part.startsWith('Foot')&&mat==='Wool'){
+  // Single softly scalloped paddle. The floor contact stays at y = -.226.
+  surface(36,24,(x,y,z)=>{
+   let front=sat((z+.10)/.94),ripple=.0075*Math.cos(x*9.2)*front*front;
+   let l=sat(.54+.46*y+.13*z);
+   return [side*.010+x*(.096+.020*front),-.226+.073*(1+y)*(.99-.205*z),
+    .045+z*.145+ripple,.728+.206*l,.186+.193*l,.016+.021*l];
+  });return;
+ }
+ const {position:p,normal:n,color:c}=base.attributes;
+ if(part.startsWith('Eye')){
+  const turn=new T.Quaternion().setFromEuler(new T.Euler(-.109,side*.403,0,'YXZ'));
+  if(mat==='Iris'){
+   // Deep ink, with a restrained reflected band low in the iris.
+   surface(32,24,(x,y,z)=>{
+    const ref=bell(y+.66,.275)*sat(1.14-x*x)*sat(z*4);
+    return [.0438*x,.046*y,.0235*z,.007+ref*.022,.010+ref*.045,.017+ref*.064];
+   });
+   mesh.material.roughness=.40;
+   mesh.geometry.applyQuaternion(turn);
+  }else{
+   // Seat both embroidered pin-lights on the same curved surface.
+   for(const [start,cx,cy,r] of [[0,-.014,.017,.0094],[126,.012,-.016,.0042]]){
+    const box=new T.Box3(),v=new T.Vector3();
+    for(let j=start;j<start+126;j++)box.expandByPoint(v.fromBufferAttribute(p,j));
+    const mid=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
+    for(let j=start;j<start+126;j++){
+     v.fromBufferAttribute(p,j).sub(mid).divide(size).multiplyScalar(r*2);
+     let x=cx+v.x,y=cy+v.y;
+     let z=.0235*Math.sqrt(1-(x/.0438)**2-(y/.046)**2)+.0005+v.z*.21;
+     p.setXYZ(j,x,y,z);
+    }
+   }
+   base.applyQuaternion(turn);
+  }
+  return;
+ }
+ if(part==='Head'&&mat==='Wool'){
+  // Keep the downy crown. The old eyebrows were separate islands of this mesh.
+  base.setIndex(new T.BufferAttribute(base.index.array.filter(i=>i>=270),1));
+ }
+ for(let i=0;i<p.count;i++){
+  let x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(x);
+  const tint=(r,g,b)=>c.setXYZ(i,Math.min(1,c.getX(i)*r),Math.min(1,c.getY(i)*g),Math.min(1,c.getZ(i)*b));
+  if(part==='Head'&&mat==='Coat'){
+   // Soften the transition from forehead to cheeks while keeping the heart mask.
+   const cap=bell(y-.389,.144),cheek=bell(y-.13,.128),sx=1.006+.062*cap+.02*cheek,sz=1+.031*cap;
+   const nx=n.getX(i)/sx,nz=n.getZ(i)/sz,ny=n.getY(i)+2*(y-.389)/.144**2*cap*(.062*x*nx+.031*z*nz)+2*(y-.13)/.128**2*cheek*.02*x*nx;
+   const len=Math.hypot(nx,ny,nz)||1;n.setXYZ(i,nx/len,ny/len,nz/len);
+   const mask=sat((z-.105)*11);
+   const blush=mask*bell(a-.18,.053)*bell(y-.147,.030);
+   // Replace the baked shading around the old, higher eyes and beak.
+   const clean=mask*sat((.265-a)/.048)*sat((y-.072)/.03)*sat((.41-y)/.040);
+   const v=.997*clean;
+   c.setXYZ(i,c.getX(i)*(1-clean)+v,c.getY(i)*(1-clean)+v,c.getZ(i)*(1-clean)+v);
+   const contact=mask*(.32*bell(a-.131,.046)*bell(y-.212,.047)+.39*bell(x,.052)*bell(y-.157,.028));
+   tint((1+.21*blush)*(1-contact*.82),(1-.275*blush)*(1-contact),(1-.20*blush)*(1-contact*.99));
+   x*=sx;z*=sz;
+  }else if(part==='Head'&&mat==='Wool'){
+   let tip=sat((y-.541)*10.5);
+   x=x*.97+tip*.021;y=.546+(y-.546)*.89;z+=.032;
+  }else if(part==='Torso'){
+   const body=bell(y-.073,.182);
+   const w=.915+.23*body,d=.999+.185*body;
+   const dx=n.getX(i)/w, dz=n.getZ(i)/d;
+   const dy=(n.getY(i)+2*(y-.073)/.182**2*body*(dx*x*.23+dz*z*.185))/(y>0?.813:1);
+   const length=Math.hypot(dx,dy,dz)||1;
+   n.setXYZ(i,dx/length,dy/length,dz/length);
+   x*=w;z*=d;if(y>0)y*=.813;
+   if((mat==='Fabric'&&i>=392&&i<2072)||mat==='Thread')y-=.020*sat((.119-y)/.13);
+   let shade=.42*sat((y-.106)/.157)+.165*sat((a-.164)/.069);
+   tint((1-shade*.82)*1.073,(1-shade)*1.06,1-shade);
+  }else if(part.startsWith('Foot')){
+   // Short cuffs: leave room for the full paddle on each step.
+   y=-.069+(y+.069)*.80;
+   x*=.94;
+   if(mat==='Thread')tint(.54,.62,.77);
+  }else if(part==='Tail'){
+   x*=1.03;z=.035+(z-.035)*.86;y*=.86;
+  }else if(part.startsWith('Arm')){
+   const shade=.28*sat((y+.127)/.176)+.16*sat((.064-a)/.083);
+   tint((1-.81*shade)*1.05,(1-shade)*1.05,1-.94*shade);
+   if(mat==='Wool'){
+    x=(x-side*.089)*1.08+side*.088;
+    y=-.222+(y+.222)*.89;
+   }
+  }
+  p.setXYZ(i,x,y,z);
+ }
+ base.computeBoundingBox();base.computeBoundingSphere();
+}
+
 function pile56(source,part,species,state){
  const base=source.geometry,head=source.material.name==='Coat',tail=part==='Tail',ear=part.startsWith('Ear');
  if(!head&&source.material.name!=='Wool')return;
@@ -100,7 +505,7 @@ function furDetail56(p,distance){
  }
 }
 
-async function unpack(bytes,loadImage){
+async function unpack(bytes,loadImage,soft64=true){
  const data=new DataView(bytes);
  const end=20+data.getUint32(12,true);
  const gl=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,end-20)));
@@ -146,12 +551,14 @@ async function unpack(bytes,loadImage){
    for(const [key,value] of Object.entries(p.attributes))geo.setAttribute({POSITION:'position',NORMAL:'normal',COLOR_0:'color',TEXCOORD_0:'uv'}[key],access(value));
    geo.setIndex(access(p.indices));geo.computeBoundingSphere();
    const obj=new T.Mesh(geo,materials[p.material]);obj.name=entry.name+'-'+obj.material.name;node.add(obj);
+   if(soft64)sculpt64(obj,entry.name,species);
    pile56(obj,entry.name,species,fur);
   }
   return node;
  });
  gl.nodes.forEach((e,i)=>(e.children||[]).forEach(c=>nodes[i].add(nodes[c])));
  const model=nodes[gl.scenes[0].nodes[0]];
+ if(soft64)finish64(model,species);
  const mixer=new T.AnimationMixer(model);
  const actions={};
  for(const anim of gl.animations){
@@ -159,7 +566,9 @@ async function unpack(bytes,loadImage){
    const spl=anim.samplers[sampler];
    const property={rotation:'quaternion',translation:'position',scale:'scale'}[target.path];
    const track=target.path==='rotation'?T.QuaternionKeyframeTrack:T.VectorKeyframeTrack;
-   return new track(nodes[target.node].uuid+'.'+property,access(spl.input).array,access(spl.output).array);
+   const values=access(spl.output).array;
+   if(soft64)gesture64(nodes[target.node].name,anim.name,property,values,species);
+   return new track(nodes[target.node].uuid+'.'+property,access(spl.input).array,values);
   });
   const clip=new T.AnimationClip(anim.name,-1,tracks);model.animations.push(clip);actions[anim.name]=mixer.clipAction(clip);
  }
@@ -175,7 +584,7 @@ let selfAnimal=2,third=false,follow=3.13,mixCam=0,arm=0,headAngle=0,locomotion=0
 let room=null,status52='',owner=false,selected=2,invitation='',peekTimer=0,hover=-1,working=false,previews,previewFrame=0;
 let assets=null,loaded=false,modelLoading=null;
 const root52=new T.Group();
-root52.name='V63';
+root52.name='V64';
 const inRoom=()=>!!room;
 const online=()=>mode==='play'||mode==='panel'&&origin==='play';
 function angleDiff(a){return Math.atan2(Math.sin(a),Math.cos(a))}
@@ -218,7 +627,7 @@ function wave(){
  wavingUntil=performance.now()+2310;waveCount=(waveCount+1)%65536;locomotion=4;
  if(!third&&!photoMode)tip('挥了挥手',1100);
 }
-function problem(e){console.error(e);third=false;tip('角色加载失败，请使用完整的 V63 文件重新打开。')}
+function problem(e){console.error(e);third=false;tip('角色加载失败，请使用完整的 V64 文件重新打开。')}
 function key(e){
  if(mode!=='play'||e.altKey||e.metaKey||e.ctrlKey)return false;
  const k=e.code;
@@ -822,7 +1231,7 @@ function lobby(p){
  const epoch=++attempt52;
  status52='';blocked52=[];selected=selfAnimal;working=false;
  $('#pt').textContent='校门口见';
- p.innerHTML=`<div class="intro52"><span>选个小伙伴</span><small>V63　·　每间最多 5 人</small></div>
+ p.innerHTML=`<div class="intro52"><span>选个小伙伴</span><small>V64　·　每间最多 5 人</small></div>
  <div id="yard52" aria-busy="true"><div id="pals52">${art52.map((n,i)=>`<button type="button" data-pick52="${i}" aria-label="${n}"><span>${n}</span></button>`).join('')}</div></div>
  <form id="form52"><div class="tabs52"><button id="create52" type="button">创建房间</button><button id="join52" type="button">加入房间</button></div>
  <div class="fields52"><label>你的昵称<input id="nick52" type="text" maxlength="20" placeholder="头顶显示的名字" autocomplete="off" spellcheck="false"></label>

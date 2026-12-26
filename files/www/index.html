@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#20282a"><title>重返附中 · 校门口见 V63</title><meta name="campus-release" content="63"><meta name="robots" content="noindex,nofollow"><meta name="description" content="重回记忆里的玉溪师院附中，和老同学约在校门口。">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#20282a"><title>重返附中 · 校门口见 V64</title><meta name="campus-release" content="64"><meta name="robots" content="noindex,nofollow"><meta name="description" content="重回记忆里的玉溪师院附中，和老同学约在校门口。">
 <link rel="icon" href="/favicon.svg">
 <style id="walkCSS">@font-face{font-family:Ink;src:url("/campus/campus-a3e7d7dabb.ttf") format('truetype');font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -18,7 +18,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button:act
 .toptools button,#close,#touchKeys button{border-radius:50%;width:43px;height:43px;border:1px solid #fff8e77d;background:#151c2140;backdrop-filter:blur(7px);pointer-events:auto}
 .toptools button:hover,#close:hover,#touchKeys button.active{background:#fff3d840;border-color:var(--ivory)}
 #poem{position:absolute;left:8.4vw;top:49%;transform:translateY(-45%);width:max-content;text-align:left}
-h1,#loading>div{font:normal clamp(66px,min(8.3vw,15.4vh),164px)/1 Ink,var(--song);margin:0 0 0 -.055em;letter-spacing:.016em;position:relative;text-shadow:0 3px 28px #170e0b43}
+h1{font:normal clamp(66px,min(8.3vw,15.4vh),164px)/1 Ink,var(--song);margin:0 0 0 -.055em;letter-spacing:.016em;position:relative;text-shadow:0 3px 28px #170e0b43}
 h1 i{display:inline-block;writing-mode:vertical-rl;vertical-align:top;margin:1.03em 0 0 .36em;width:1.55em;border-radius:.18em;border:1px solid #ffdec575;line-height:1.4;letter-spacing:.05em;padding:.14em 0;background:#a43220de;color:#fff1d4;font:normal .19em/1.45 Ink;transform:rotate(4deg);box-shadow:0 1px 8px #521e1c33}
 #poem p{font:clamp(19px,1.7vw,33px)/1.5 var(--song);letter-spacing:.4em;margin:2.3vh 0 0 .3em;display:flex;align-items:center;gap:18px}
 #poem p:before{content:"";display:block;width:2.2em;height:1px;background:#ffe3ab}
@@ -29,9 +29,7 @@ h1 i{display:inline-block;writing-mode:vertical-rl;vertical-align:top;margin:1.0
 #options button{font-size:clamp(14px,1.12vw,19px);letter-spacing:.08em;height:44px}
 #options button+button:before{content:'';height:1em;width:1px;background:#fff6;margin:0 1.06em 0 1.65em}
 footer{bottom:var(--top);left:var(--gap);right:var(--gap);justify-content:space-between;color:#fff9ebdb;font-size:14px;letter-spacing:.12em}footer button{letter-spacing:.1em;height:40px}footer div,footer span{display:flex;align-items:center;gap:.55em}footer small{border-left:1px solid #fff8;padding-left:1em;margin-left:.55em;letter-spacing:.18em;font-size:13px}
-#loading{background:linear-gradient(152deg,#182a33,#454748 75%,#986340);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:25px;z-index:8;transition:opacity .5s;pointer-events:none}
-#loading>div{font-size:56px}#loading span{font-size:14px;letter-spacing:.2em;text-align:center;max-width:90%}#loading i{width:180px;height:1px;background:#fff4;overflow:hidden}#loading i:before{content:'';display:block;width:45%;height:1px;background:#ffdca7;animation:load 1s infinite alternate}
-@keyframes load{to{transform:translateX(130%)}}
+
 #where,#tips,#use{position:absolute;background:#102029a8;border:1px solid #fff2;backdrop-filter:blur(10px);font-size:15px;letter-spacing:.08em;padding:11px 17px;border-radius:22px;transition:opacity .4s;line-height:1.55}
 #where{left:var(--gap);top:var(--top)}#tips,#use{left:50%;transform:translateX(-50%);bottom:7%;width:max-content;max-width:86vw;text-align:center}
 #use{bottom:23%;pointer-events:auto;background:#2f2a24e6;border:1px solid #ebdcbc9c}
@@ -162,9 +160,6 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 #campusNames{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #campusNames:not([hidden])~#aim{display:none}
 
-#loading i{height:2px;width:clamp(200px,25vw,320px);border-radius:3px}
-#loading i::before{width:100%;height:100%;transform-origin:left;transform:scaleX(var(--complete,.02));transition:transform .26s ease;animation:none}
-#loading span{font-variant-numeric:tabular-nums;letter-spacing:.09em}
 
 #musicTracks{display:grid;max-height:168px;overflow-y:auto;margin:12px 0 6px;gap:5px;overscroll-behavior:contain;touch-action:pan-y}
 #inside #musicTracks button{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,auto);width:100%;align-items:center;text-align:left;font-size:15px;min-height:42px;padding:7px 11px;gap:8px}
@@ -178,13 +173,9 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 #inside #musicWalk{margin:9px 0 0;min-height:41px}
 #inside #musicTracks button[aria-pressed=true] span:first-child{opacity:1}
 
-#loading{pointer-events:auto}
-#loading[style*="opacity: 0"],#loading[style*="opacity: 0"] .introMusic{pointer-events:none}
-#home .introMusic,#loading .introMusic{height:43px;border-radius:24px;width:auto;gap:8px;padding:0 15px;pointer-events:auto}
+#home .introMusic{height:43px;border-radius:24px;width:auto;gap:8px;padding:0 15px;pointer-events:auto}
 .introMusic svg{width:16px;height:16px;color:var(--gold)}
 .introMusic b{font-size:14px;font-weight:400;letter-spacing:.055em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(27vw,16em)}
-#loading .introMusic{position:absolute;top:calc(50% + 83px);color:var(--ivory);font-family:var(--song);background:#0b1b221f;border:1px solid #fff8e73d}
-#loading .introMusic:hover{border-color:var(--gold);color:var(--gold)}
 @media(max-width:540px){#home .introMusic{width:43px;padding:0}#home .introMusic b{display:none}#home .toptools{gap:7px}}
 @media(max-width:345px){#corner svg{display:none}}
 
@@ -439,7 +430,6 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 }
 
 #yard52[aria-busy="true"]::after{position:absolute;inset:0;display:grid;place-items:center;content:'小伙伴正在赶来…';color:#fce7bb;font:17px var(--song);pointer-events:none}
-#loading button{background:#f9e6c1;color:#20383a;padding:.7em 1.6em;border-radius:.45em;margin:1em}
 #inside #link52{user-select:text}#inside .small52,#inside #netHint52,#inside .fields52 label,#inside #member52{font-size:14px}
 </style><style>/* V57 · 校门口见 */
 #pane.lobby52,#pane.room52{
@@ -602,6 +592,74 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 @media(max-width:640px){.ttBadge{padding:8px 11px;gap:6px}.ttBadge b,.ttBadge i{display:none}.ttBadge span{max-width:49vw;overflow:hidden;text-overflow:ellipsis}#ttPractice62{margin:8px auto}.ttHow{bottom:5vh}}
 
 </style>
+<style id="schoolArrival">
+/* 一本摊开的照片册。长宽和道具随书脊一起缩放。 */
+#loading{--page:min(.837vw,1.36vh);--ballpen:#123c62;--rule:rgba(86,118,147,.19);color:var(--ballpen);z-index:8;background:#91643e;transition:opacity .5s;overflow:hidden;isolation:isolate;pointer-events:auto}
+.deskGrain,.planeShadows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.deskGrain{background:radial-gradient(ellipse at 38% 34%,#f7bb6970,transparent 65%),linear-gradient(127deg,#51291094,#a8632c88,#3d1c0e87),url("/campus/wood-5074ee373f.jpg") center/135vw 172vw;}
+.deskGrain:after{content:"";position:absolute;inset:0;background:linear-gradient(117deg,#3c243552,transparent 31%,#ffdb9b3b 56%,#52332062),radial-gradient(ellipse closest-side,#e29d491a,#4b210b6b);mix-blend-mode:multiply}
+.albumDesk{position:absolute;top:50%;left:50%;font-size:var(--page);width:100em;height:59em;transform:translate(-50%,-50%) rotate(-2.4deg);isolation:isolate;color-scheme:light}
+.bookCover,.bookPaper,.leftLeaf,.rightLeaf,.bookCord,.schoolSketch,.albumName,.schoolHeader,.meterLine,.snapshotStack,.folio,.sheetMark,.wireClip,.pencil{position:absolute}
+.bookCover{inset:-.62em -.73em -1.05em;border-radius:1.2em .93em .97em 1.13em;background:repeating-linear-gradient(0deg,#f4ecd81c,transparent 1px 3px),linear-gradient(94deg,#44645e,#365653 47%,#153b33 50%,#355452 54%,#2c4d44);box-shadow:0 .22em .15em #251d16ac,0 .57em .6em #2a170dd6,.6em 1.8em 2.2em #2b1b13a3}
+.bookPaper{inset:0;background:#f8f2da;border-radius:1.04em .9em .82em .56em;box-shadow:0 .1em #d8c99f,0 .16em #94805d,0 .28em #f8f0d5,0 .36em #b5a584,0 .43em #e6dfc4,0 .54em #b7a994,0 .62em #f1e6ce,0 .75em .16em #211906bd}
+.bookPaper:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#b69c6b42,#fffbe6a8 2%,#fffef460 33%,#dfcead33 42%,#a78b673b 46%,#64452d5e 49.5%,#31291c7d 50%,#9e886d60 50.52%,#f7efdf2e 55%,#fffef3c2 64%,#fffcf19c 92%,#ecd7b558 98%,#fdfbef)}
+.bookPaper:after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:var(--stock);opacity:.078;pointer-events:none}
+.leftLeaf,.rightLeaf{top:0;bottom:0;width:49.8%}
+.leftLeaf{left:0}
+.leftLeaf:before,.rightLeaf:before{content:"";position:absolute;inset:7.4em 3.7em 4em 3.7em;background:repeating-linear-gradient(to bottom,var(--rule),var(--rule) .066em,transparent .066em 2.36em);border-top:.08em solid #a5635066}
+.rightLeaf{right:0}
+.rightLeaf:before{opacity:.67;border:0;background:radial-gradient(#34618b42 .065em,transparent .086em) 0 0 /1.44em 1.44em;inset:3.68em 3em 3em 3.5em}
+.schoolHeader{top:4.19em;left:3.7em;right:3.7em;border-bottom:.1em solid #a35e5085;padding-bottom:.86em;color:#915849}
+.schoolHeader>div{font:600 1.25em/1.35 var(--song);letter-spacing:.24em}
+.bookCord{top:3.54em;bottom:3.5em;left:calc(50% - .14em);width:.24em;background:repeating-linear-gradient(#71523300,#71523300 .6em,#efe7d2d6 .6em,#f0e9d7d1 3.14em,#483225b5 3.15em,#48322595 3.35em,transparent 3.48em,transparent 5.2em);border-radius:100%;filter:drop-shadow(.11em 0 .08em #39231379)}
+.albumName{top:1.62em;left:.48em;font:normal 9.67em/1 Ink,var(--song);letter-spacing:.004em;color:#123655;transform:rotate(-2deg);white-space:nowrap;z-index:1}
+.albumName svg{position:absolute;top:.95em;left:.075em;width:3.82em;height:.35em;overflow:visible}
+.schoolSketch{width:36.6em;left:6.32em;top:29.94em;transform:rotate(2deg);color:#234b70;opacity:.96;overflow:visible}
+.meterLine{bottom:5.38em;left:5.2em;right:5.3em}
+.meterText{display:flex;align-items:baseline;justify-content:space-between;line-height:1.2}
+.meterText span{font:600 1.49em/1.26 var(--song);letter-spacing:.12em}
+.tripValue{display:flex;align-items:baseline;font:italic 2.55em/1 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+.tripValue b{font-weight:400}.tripValue small{font-size:.65em}
+.meterLine svg{display:block;margin-top:.41em;width:100%;height:.95em;overflow:visible}
+.writing{stroke-dashoffset:100;transition:stroke-dashoffset .05s linear}
+.snapshotStack{width:41.25em;height:37.18em;left:4.2em;top:10.05em;transform:rotate(5.3deg);perspective:120em;isolation:isolate}
+.printBlank,.campusPrint{position:absolute;inset:0;background:#fffef6;box-shadow:.13em .17em .23em #32190050,.24em .64em .96em #3f250e38,inset 0 0 .35em #57360711;margin:0}
+.printBlank{transform:rotate(-9deg) translate(-.26em,.24em);background:linear-gradient(104deg,#e7e0c8,#faf8ef);border:1.41em solid #f7f5e7}
+.printBlank:after{content:"";position:absolute;inset:0 0 5em;background:#9caeb4}
+.campusPrint{padding:1.39em;opacity:0;pointer-events:none;transform:rotate(-7.4deg) translate(.29em,.31em);transform-origin:27% 81%}
+.campusPrint img{display:block;width:100%;height:29em;object-fit:cover;background:#dfe0d6;box-shadow:0 .13em .25em #5c4d391c}
+@font-face{font-family:PitchCaption;src:url("data:font/woff;base64,d09GRgABAAAAAANcAAoAAAAAA7wAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAADAAAABg0pLb12NtYXAAAAGcAAAAKgAAADQADI4GZ2x5ZgAAAdAAAAEHAAABHjlKZUxoZWFkAAAA9AAAADYAAAA2Mdk9umhoZWEAAAEsAAAAHgAAACQHkgOOaG10eAAAAZQAAAAGAAAABgQ8AABsb2NhAAAByAAAAAYAAAAGAI8AAG1heHAAAAFMAAAAFwAAACAACgBYbmFtZQAAAtgAAABqAAAAn7CwA5hwb3N0AAADRAAAABgAAAAusaI/uQABAAAAAQAATJ/xEl8PPPUAAQPoAAAAAOdU/O0AAAAA51T87QBR/+oDyQMWAAAAAwACAAAAAAAAeJxjYGRgYC743wEkXzCEMMgwn2EAiqAARgBrwQQoAAB4nGNgZGBgYGIIY2BnYACz0AAACZ4AYwB4nGNgZn7BOIGBlYGFgQjAgcS2BwIGht7NvZuZC/53MDAwFzBUoClXYGAAAEU3CBID6AAAAFQAAHicY2BgYGJgYGAGYhEgyQimWRgUgDQLEAL5vZv//4eQRX5geQYAaA8HnAAAAAAAAACPAAB4nGNgZwj8/4r5JLMYAzeDPIMGgwGDJYM7QygDg7CauJg4m7gYu5q6mrmZuRmQxQaC6kA2mAUWU2djNwcqZGdWNxOHKVJXg6kF6wMKgiBQJ9Ck/5KKJlICUowyMpy8vOnbneTcWaSlhGTlGHmFmTXD+m2YKrusZJRcSpfmCqiFCApacirb+xpJyVtXWf/jUvTkkVF3jZdTctM0EJTRio8puB3lG5eumbiZ6ZIsM7OU2DEVLiadxTY8SmK8kvLq8Z68LKo57txMXMqcU2WFeRVUGJmVJKSZOI3+XRR/68EvLyAjzSskpCHPK6sY7FUpwShrE52jLibroG2sLSIiyclqXQQAgDoyEAB4nE3ISwqAIBRG4WNJD4gmTdpDy2gD0Q5EeghhEbb/1Br4Dy7fPUDFiiBM0MQbllH677NMehGdI2TtS0/3O6Nl+C2TXgRPxul9VJczp52X7TnUzYTBodkZUVzehhPLzMLGw+Hr/QKwsBDyAAB4nGNgYsAPgPKMTOyleZkWLk7GAAstAkw=") format("woff");unicode-range:U+8DB3}
+.campusPrint:nth-child(4) figcaption b{font-family:Ink,PitchCaption,var(--song)}
+.campusPrint figcaption{display:flex;align-items:center;justify-content:space-between;padding:.97em 1.07em .4em}
+.campusPrint figcaption b{font:normal 2.12em/1.45 Ink,var(--song);color:#243a49;letter-spacing:.08em;transform:rotate(-2.2deg)}
+.campusPrint figcaption i{font:normal 1.35em/1.2 "Courier New",monospace;color:#785b43;letter-spacing:.12em}
+.frontPrint{opacity:1;transform:none;z-index:2;pointer-events:auto}
+.oldPrint{z-index:1;opacity:1}
+.frontPrint.arriving{animation:placePhoto .46s cubic-bezier(.18,.78,.22,1) both}
+@keyframes placePhoto{from{opacity:.05;transform:translate3d(18%,-16%,5em) rotate(10deg) rotateX(-8deg)}40%{opacity:1}to{opacity:1;transform:none}}
+.folio{display:flex;align-items:center;justify-content:center;top:52.36em;width:100%;gap:.98em}
+.folio i{display:block;width:1.17em;height:.19em;background:#91826c74;transform:rotate(-2deg);border-radius:.3em}
+.folio i.currentPrint{width:2.63em;background:#b75339}
+.sheetMark{top:6.87em;left:100%;width:2.1em;height:7.12em;background:linear-gradient(90deg,#70331e,#bb4a2a 39%,#d55738);box-shadow:.12em .15em .29em #3019128f;border-radius:0 .36em .36em 0}
+.wireClip{width:2.21em;height:7.55em;top:-1.02em;left:40.2em;border:.21em solid #a08a64;border-bottom-color:#b99462;border-right-color:#926c45;border-radius:2em;transform:rotate(13deg);box-shadow:inset .09em .12em .1em #56351c55,.1em .15em .15em #5534166e,inset -.07em -.09em #f8e7ba}
+.wireClip i{position:absolute;inset:.31em .13em .76em .18em;border:.155em solid #c2a36b;border-bottom-color:#8f6837;border-radius:2em;box-shadow:.14em .1em .1em #5c391b57;border-right-color:#846443}
+.pencil{width:1.68em;height:38em;left:101.4em;top:25em;transform:rotate(14deg);filter:drop-shadow(.31em .46em .28em #2e180e7d);background:linear-gradient(90deg,#1c342f,#1d473d 14%,#417663 15%,#477d67 33%,#285949 34%,#265445 72%,#173a2c 73%,#0f271e 95%);border-radius:.14em}
+.pencil i,.pencil b,.pencil em{display:block;position:absolute;left:0;width:100%}
+.pencil i{top:-5.36em;height:5.68em;background:linear-gradient(90deg,#98704c,#edc797 37%,#dbc190 66%,#a8764b 86%,#69452f);clip-path:polygon(49% 0,54% 0,100% 96%,82% 100%,63% 95%,35% 99%,14% 95%,0 100%)}
+.pencil i:before{content:"";position:absolute;inset:0 0 72%;background:#262620}
+.pencil em{height:2.15em;background:repeating-linear-gradient(transparent 0 11%,#59402088 12% 14%,transparent 15% 31%),linear-gradient(90deg,#836c39,#ffefbc 28%,#b49f77 72%,#68502e);bottom:-.45em}
+.pencil b{height:1.58em;background:linear-gradient(90deg,#a76656,#ec9f87 42%,#aa6250 85%);bottom:-1.86em;border-radius:0 0 .33em .33em}
+.planeShadows{filter:blur(.41vw);opacity:.115;color:#10243a;transform-origin:88% 1%;transform:scale(1.06);mix-blend-mode:multiply}
+@keyframes afternoon{from{transform:translate(-1.2vw,-1.2vh) rotate(-1deg) scale(1.08)}to{transform:translate(1vw,.4vh) rotate(1deg) scale(1.04)}}
+#loading .introMusic,#loading .replayBtn{position:absolute;top:3.6vh;right:3.55vw;z-index:4;height:clamp(36px,4.8vh,49px);gap:.51em;border-radius:1.9em;background:#352a1fd6;border:1px solid #fff9d886;padding:0 1.02em;color:#fffde7;backdrop-filter:blur(5px);font:500 clamp(13px,.99vw,18px) var(--song);pointer-events:auto}
+#loading .introMusic svg{width:1.14em;height:1.14em}
+#loading .introMusic:hover,#loading .replayBtn:hover{background:#203f41}
+#loading[style*="opacity: 0"],#loading[style*="opacity: 0"] button{pointer-events:none}
+#loading button:not(.replayBtn,.introMusic){position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);background:#1f3b45;color:white;border-radius:4em;padding:.73em 1.6em}
+@media(max-aspect-ratio:5/4){#loading{--page:.886vw}.albumDesk{transform:translate(-50%,-50%) rotate(-1.4deg)}.pencil{left:100%}.meterText span{font-size:1.72em}}
+@media(max-aspect-ratio:4/5){#loading{--page:min(1.64vw,.97vh)}.albumDesk{width:52em;height:92em;transform:translate(-50%,-48%) rotate(-2deg)}.bookCord,.schoolSketch{display:none}.leftLeaf,.rightLeaf{height:46em;width:52em}.rightLeaf{top:39em}.bookPaper:before{background:linear-gradient(0deg,#b69c6b42,#fffbe6a8 2%,#fffef460 65%,#dfcead33)}.meterLine{bottom:7em}.meterText span{font-size:2.02em}.albumName{top:1.32em;left:.59em}.snapshotStack{top:4.2em;left:5.36em}.folio{top:46.4em}.pencil{top:54em}.schoolHeader>div{font-size:1.64em}.schoolHeader{top:3.74em}.leftLeaf:before{bottom:5em}}
+@media(prefers-reduced-motion:reduce){#loading *,#loading{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <canvas id="world" aria-label="玉溪师院附中三维校园"></canvas>
@@ -635,7 +693,83 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 <div id="stick"><i></i></div><div id="touchKeys"><button id="run" data-icon="run" aria-label="切换奔跑"></button><button id="jump" data-icon="jump" aria-label="跳跃或上升"></button><button id="down" hidden data-icon="down" aria-label="下降"></button></div>
 </section>
 <section id="overlay" hidden><article id="pane" role="dialog" aria-modal="true" aria-labelledby="pt"><header><h2 id="pt"></h2><button id="close" aria-label="关闭" data-icon="close"></button></header><div id="inside"></div></article></section>
-<div id="loading"><div>重返附中</div><span role="status">正在准备校园</span><i aria-hidden="true"></i></div>
+<div id="loading" aria-label="重返附中">
+ <div class="deskGrain" aria-hidden="true"></div>
+ <div class="albumDesk">
+  <div class="bookCover"></div>
+  <div class="bookPaper">
+   <div class="leftLeaf">
+    <div class="schoolHeader"><div>玉溪师范学院附属中学</div></div>
+    <div class="albumName">重返附中
+     <svg viewBox="0 0 431 40" aria-hidden="true">
+      <path d="M7 27Q109 11 273 11T423 15M165 27Q287 12 372 19" stroke="#bb4b35" fill="none" stroke-width="3.2" stroke-linecap="round"/>
+     </svg>
+    </div>
+    <svg class="schoolSketch" viewBox="0 0 475 175" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+     <g opacity=".9" transform="rotate(-1,237,85)">
+ <defs>
+  <g id="pines">
+   <path d="M0 115q-5-14-2-27q-12 2-7-8q-10-2-4-10q-4-12 2-14q1-10 7-6q7-17 10 0q7-1 5 9q7 2 3 10q8 6 2 10q2 9-11 10l1 26M-3 75l6 8l6-14M2 82l1 32"/>
+   <path stroke-width="1" d="M11 56l-7 6m8-3l-9 8m10-3l-7 8m-19 4l7-6m-5 12l6-6m-2 9l4-3"/>
+  </g>
+  <g id="sidewing" stroke-width="1.5">
+   <path d="M102 94l-.4-50l95-1m-101 1l-.4-5l101-1M105 60l91-.7m-92 17l91-1M122 45v46m26-48v47m24-47v44"/>
+   <path id="sidebay" d="M128 57l-.3-10l16-.3v10Z M136 47v10m-5-8v6m2-6v7m6-6v6" stroke-width="1.1"/>
+   <use href="#sidebay" x="24"/><use href="#sidebay" x="48"/><use href="#sidebay" x="-24"/>
+   <use href="#sidebay" x="1" y="16"/><use href="#sidebay" x="25" y="16"/><use href="#sidebay" x="49" y="16"/>
+   <path d="M136 97l54-5l-40 52m-48 4l71-52h-18l-45 34M127 143l55-49M153 113l-12 2m19-9l-10 0M100 151l-35 1m62-7l-3 6"/>
+   <use href="#pines" x="94" y="-9"/><use href="#pines" x="64" y="30" transform="scale(1.1 .99)"/>
+   <use href="#pines" x="159" y="4" transform="scale(.8 .92)"/>
+   <path d="M15 145q26-.3 44-6q-7-7-3-10q-8-11-2-12q1-11 7-4q2-8 9 0m4 1q6-8 11-4q-3-12 6-8q-3-8 4-9q4-8 12-4q2-6 9 1q6-5 6-1q8-4 10 0q7-9 12-8q-1-7 9-3q7-4 7 4q7-2 9 4q6-4 8 4"/>
+   <path stroke-width="1.1" d="M123 95l-52 40m41-32l-36 36m45-38l-41 40m22-18l-14 17m25-17l-16 15m56-52l-7 5m13-5l-7 5M13 151l49-5M30 131l4 6m-1-7l2 7l2-6"/>
+  </g>
+ </defs>
+ <circle cx="303" cy="28" r="17" stroke="none" fill="#ca5c3d" opacity=".83"/>
+ <path d="M194 91L193 21l86-1l1 71m-91-68v-7l94-1l.2 6M202 27l69-1l1 57l-69 1L202 27m0 12l69-.5M202 53l69-.8m-69 14l69-.5m-47-39l.8 56m23-56v56m-53-31h7m69 13h8"/>
+ <path d="M212 28v54m24-55v56m22-55l1 53m-54-54l.9 56m21-56l.6 56m23-56v56M219 14l-1-10m19 10V1m18 12V5M199 86l74-1m-74 2l-3 4m79-5l4 5" stroke-width="1"/>
+ <use href="#sidewing"/><use href="#sidewing" transform="translate(473 0) scale(-1 1)"/>
+ <path d="M181 95l111-.4M181 99l111-.3m-114 4l117-.3m-121 5l125-.6m-130 6l137-.7m-142 6l146-.3m-152 7l157-.3m-163 8l168-.5m-173 9l178-.4M133 153l203-.4m-229 8l253-1" stroke-width="1.6"/>
+ <path d="M126 146l-23 2m251-2l30 3M16 69q27 3 48 0M5 65q7-1 11-1q7-13 21-6q-2-7 7-8q14-3 19 10l7 1M357 21q7-4 14 2q6-10 21-13q4-1 5 3m-262-1q6 1 12 8q9-11 19-12m-29 12q-7-3-11-2" stroke-width="1.45"/>
+</g>
+
+    </svg>
+    <div class="meterLine">
+     <div class="meterText">
+      <span role="status" aria-live="polite">载入校园</span>
+      <div class="tripValue" role="progressbar" aria-label="校园加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b>0</b><small>%</small></div>
+     </div>
+     <svg viewBox="0 0 480 16" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 10Q208 6 477 9" stroke="#273f572d" stroke-width="2" fill="none"/>
+      <path class="writing" d="M2 10Q208 6 477 9" stroke="#204574" stroke-width="4.2" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="100 110"/>
+     </svg>
+    </div>
+   </div>
+   <div class="rightLeaf">
+    <div class="sheetMark"></div>
+    <div class="snapshotStack">
+     <div class="printBlank"></div>
+     <figure class="campusPrint frontPrint" aria-hidden="false"><img alt="校门" src="/campus/page-ce867a6c6f.jpg" fetchpriority="high" draggable="false"><figcaption><b>校门</b><i>01 / 04</i></figcaption></figure>
+<figure class="campusPrint" aria-hidden="true"><img alt="长阶" src="/campus/page-328d776eee.jpg" fetchpriority="auto" draggable="false"><figcaption><b>长阶</b><i>02 / 04</i></figcaption></figure>
+<figure class="campusPrint" aria-hidden="true"><img alt="足球场" src="/campus/page-028e3be34e.jpg" fetchpriority="auto" draggable="false"><figcaption><b>足球场</b><i>03 / 04</i></figcaption></figure>
+<figure class="campusPrint" aria-hidden="true"><img alt="球场" src="/campus/page-2541dc9b00.jpg" fetchpriority="auto" draggable="false"><figcaption><b>球场</b><i>04 / 04</i></figcaption></figure>
+    </div>
+    <div class="folio" aria-hidden="true"><i class="currentPrint"></i><i class=""></i><i class=""></i><i class=""></i></div>
+   </div>
+  </div>
+  <div class="bookCord"></div>
+  <div class="wireClip" aria-hidden="true"><i></i></div>
+  <div class="pencil" aria-hidden="true"><i></i><b></b><em></em></div>
+ </div>
+ <svg class="planeShadows" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="100%" height="100%" viewBox="0 0 1600 950" preserveAspectRatio="xMidYMid slice">
+  <defs><path id="faintLeaf" d="M0 0Q36-46 126-18Q86 28 0 0Z"/></defs>
+  <g fill="currentColor" transform="translate(1630 -85) rotate(134) scale(1.03)"><path fill="none" stroke="currentColor" stroke-width="8" d="M0 0Q150 36 303 0"/><use href="#faintLeaf" transform="translate(13 2) rotate(65) scale(0.85)"/><use href="#faintLeaf" transform="translate(40 7) rotate(-23) scale(1.02)"/><use href="#faintLeaf" transform="translate(67 12) rotate(53) scale(1.04)"/><use href="#faintLeaf" transform="translate(94 15) rotate(-45) scale(1.07)"/><use href="#faintLeaf" transform="translate(121 17) rotate(58) scale(0.75)"/><use href="#faintLeaf" transform="translate(148 18) rotate(-46) scale(0.82)"/><use href="#faintLeaf" transform="translate(175 17) rotate(33) scale(0.76)"/><use href="#faintLeaf" transform="translate(202 15) rotate(-49) scale(0.88)"/><use href="#faintLeaf" transform="translate(229 12) rotate(28) scale(0.70)"/><use href="#faintLeaf" transform="translate(256 8) rotate(-39) scale(0.66)"/></g>
+<g fill="currentColor" transform="translate(1530 16) rotate(155) scale(0.95)"><path fill="none" stroke="currentColor" stroke-width="8" d="M0 0Q150 36 303 0"/><use href="#faintLeaf" transform="translate(13 2) rotate(66) scale(0.92)"/><use href="#faintLeaf" transform="translate(40 7) rotate(-23) scale(0.84)"/><use href="#faintLeaf" transform="translate(67 12) rotate(19) scale(1.30)"/><use href="#faintLeaf" transform="translate(94 15) rotate(-35) scale(0.79)"/><use href="#faintLeaf" transform="translate(121 17) rotate(19) scale(1.11)"/><use href="#faintLeaf" transform="translate(148 18) rotate(-41) scale(0.92)"/><use href="#faintLeaf" transform="translate(175 17) rotate(59) scale(1.20)"/><use href="#faintLeaf" transform="translate(202 15) rotate(-43) scale(0.71)"/><use href="#faintLeaf" transform="translate(229 12) rotate(29) scale(1.22)"/><use href="#faintLeaf" transform="translate(256 8) rotate(-47) scale(0.77)"/></g>
+<g fill="currentColor" transform="translate(1722 542) rotate(223) scale(1.35)"><path fill="none" stroke="currentColor" stroke-width="8" d="M0 0Q150 36 303 0"/><use href="#faintLeaf" transform="translate(13 2) rotate(48) scale(0.76)"/><use href="#faintLeaf" transform="translate(40 7) rotate(-24) scale(0.72)"/><use href="#faintLeaf" transform="translate(67 12) rotate(51) scale(1.15)"/><use href="#faintLeaf" transform="translate(94 15) rotate(-67) scale(0.93)"/><use href="#faintLeaf" transform="translate(121 17) rotate(51) scale(0.88)"/><use href="#faintLeaf" transform="translate(148 18) rotate(-35) scale(1.15)"/><use href="#faintLeaf" transform="translate(175 17) rotate(43) scale(1.25)"/><use href="#faintLeaf" transform="translate(202 15) rotate(-53) scale(0.76)"/><use href="#faintLeaf" transform="translate(229 12) rotate(61) scale(1.16)"/><use href="#faintLeaf" transform="translate(256 8) rotate(-45) scale(1.22)"/></g>
+<g fill="currentColor" transform="translate(-138 897) rotate(-32) scale(1.1)"><path fill="none" stroke="currentColor" stroke-width="8" d="M0 0Q150 36 303 0"/><use href="#faintLeaf" transform="translate(13 2) rotate(49) scale(0.95)"/><use href="#faintLeaf" transform="translate(40 7) rotate(-63) scale(0.87)"/><use href="#faintLeaf" transform="translate(67 12) rotate(32) scale(0.86)"/><use href="#faintLeaf" transform="translate(94 15) rotate(-40) scale(0.97)"/><use href="#faintLeaf" transform="translate(121 17) rotate(26) scale(1.12)"/><use href="#faintLeaf" transform="translate(148 18) rotate(-57) scale(0.87)"/><use href="#faintLeaf" transform="translate(175 17) rotate(62) scale(1.23)"/><use href="#faintLeaf" transform="translate(202 15) rotate(-20) scale(0.84)"/><use href="#faintLeaf" transform="translate(229 12) rotate(55) scale(0.90)"/><use href="#faintLeaf" transform="translate(256 8) rotate(-61) scale(1.30)"/></g>
+<g fill="currentColor" transform="translate(-98 780) rotate(16) scale(0.65)"><path fill="none" stroke="currentColor" stroke-width="8" d="M0 0Q150 36 303 0"/><use href="#faintLeaf" transform="translate(13 2) rotate(37) scale(1.02)"/><use href="#faintLeaf" transform="translate(40 7) rotate(-48) scale(0.74)"/><use href="#faintLeaf" transform="translate(67 12) rotate(54) scale(1.10)"/><use href="#faintLeaf" transform="translate(94 15) rotate(-35) scale(0.68)"/><use href="#faintLeaf" transform="translate(121 17) rotate(66) scale(0.70)"/><use href="#faintLeaf" transform="translate(148 18) rotate(-43) scale(1.10)"/><use href="#faintLeaf" transform="translate(175 17) rotate(36) scale(1.05)"/><use href="#faintLeaf" transform="translate(202 15) rotate(-66) scale(0.99)"/><use href="#faintLeaf" transform="translate(229 12) rotate(63) scale(0.94)"/><use href="#faintLeaf" transform="translate(256 8) rotate(-53) scale(1.02)"/></g>
+<g fill="currentColor" transform="translate(-35 60) rotate(33) scale(0.73)"><path fill="none" stroke="currentColor" stroke-width="8" d="M0 0Q150 36 303 0"/><use href="#faintLeaf" transform="translate(13 2) rotate(39) scale(1.18)"/><use href="#faintLeaf" transform="translate(40 7) rotate(-55) scale(0.82)"/><use href="#faintLeaf" transform="translate(67 12) rotate(66) scale(0.63)"/><use href="#faintLeaf" transform="translate(94 15) rotate(-35) scale(1.03)"/><use href="#faintLeaf" transform="translate(121 17) rotate(40) scale(1.06)"/><use href="#faintLeaf" transform="translate(148 18) rotate(-24) scale(1.18)"/><use href="#faintLeaf" transform="translate(175 17) rotate(19) scale(1.08)"/><use href="#faintLeaf" transform="translate(202 15) rotate(-22) scale(0.73)"/><use href="#faintLeaf" transform="translate(229 12) rotate(24) scale(1.00)"/><use href="#faintLeaf" transform="translate(256 8) rotate(-29) scale(1.27)"/></g>
+ </svg>
+</div>
 <noscript>请允许浏览器运行 JavaScript。</noscript>
 
 <script id="walkError">window.addEventListener('error',function(e){let m=document.querySelector('#loading span');if(m&&e.message)m.textContent='加载遇到问题 · '+e.message+' ('+e.lineno+')'})</script>
@@ -676,29 +810,29 @@ footer{font-size:12px;bottom:2vh}footer small{display:none}#corner{font-size:14p
 <script id="walk-three.min.js" defer src="/campus/walk-three.min-170c6789f4.js"></script>
 <script id="walk-base.js" defer src="/campus/walk-base-f8880e0d69.js"></script>
 <script id="walk-sound.js" defer src="/campus/walk-sound-8248157c85.js"></script>
-<script id="walk-nature.js" defer src="/campus/walk-nature-0afbbd6c4c.js"></script>
-<script id="walk-campus.js" defer src="/campus/walk-campus-5b2dc75a46.js"></script>
+<script id="walk-nature.js" defer src="/campus/walk-nature-5c544bc664.js"></script>
+<script id="walk-campus.js" defer src="/campus/walk-campus-8fccea48e8.js"></script>
 <script id="walk-architecture.js" defer src="/campus/walk-architecture-49c3dc14e2.js"></script>
 <script id="walk-sports.js" defer src="/campus/walk-sports-a10f04344f.js"></script>
-<script id="walk-exterior.js" defer src="/campus/walk-exterior-c93b22b126.js"></script>
-<script id="walk-ridge.js" defer src="/campus/walk-ridge-f5fc044545.js"></script>
+<script id="walk-exterior.js" defer src="/campus/walk-exterior-46227e45ac.js"></script>
+<script id="walk-ridge.js" defer src="/campus/walk-ridge-66734dfa4c.js"></script>
 <script id="walk-residence.js" defer src="/campus/walk-residence-0cab5a9551.js"></script>
 <script id="walk-stadium.js" defer src="/campus/walk-stadium-dc5e3abec2.js"></script>
-<script id="walk-courts.js" defer src="/campus/walk-courts-d5a639f971.js"></script>
-<script id="walk-movement.js" defer src="/campus/walk-movement-f39d4790e3.js"></script>
-<script id="walk-ui.js" defer src="/campus/walk-ui-32d16e0de6.js"></script>
+<script id="walk-courts.js" defer src="/campus/walk-courts-d30708739b.js"></script>
+<script id="walk-movement.js" defer src="/campus/walk-movement-76171b66a4.js"></script>
+<script id="walk-ui.js" defer src="/campus/walk-ui-8f3f95ec30.js"></script>
 <script id="walk-optics.js" defer src="/campus/walk-optics-41d1da6da4.js"></script>
-<script id="walk-ambient.js" defer src="/campus/walk-ambient-ba326bf811.js"></script>
+<script id="walk-ambient.js" defer src="/campus/walk-ambient-c7d5a98ddf.js"></script>
 <script id="walk-visibility.js" defer src="/campus/walk-visibility-37c6a2f50c.js"></script>
 <script id="walk-lighting.js" defer src="/campus/walk-lighting-fc821052fd.js"></script>
 <script id="walk-fallback.js" defer src="/campus/walk-fallback-5d157cb499.js"></script>
-<script id="walk-places.js" defer src="/campus/walk-places-e5a0c71182.js"></script>
+<script id="walk-places.js" defer src="/campus/walk-places-a0706e1684.js"></script>
 <script id="walk-rooms.js" defer src="/campus/walk-rooms-ac9c413075.js"></script>
 <script type="application/json" id="walk-animals">{"Bunny":"/campus/Bunny-a6b6770161.glb","Corgi":"/campus/Corgi-098fe64240.glb","Penguin":"/campus/Penguin-d46b120508.glb","RedPanda":"/campus/RedPanda-9447ba2fa5.glb","Tabby":"/campus/Tabby-da80dcfdc8.glb"}</script>
-<script id="walk-reunion.js" defer src="/campus/walk-reunion-a2406893b2.js"></script>
-<script id="walk-kart.js" defer src="/campus/walk-kart-de741abeae.js"></script>
+<script id="walk-reunion.js" defer src="/campus/walk-reunion-58eaa4a8ba.js"></script>
+<script id="walk-kart.js" defer src="/campus/walk-kart-82f56ef490.js"></script>
 <script id="walk-table.js" defer src="/campus/walk-table-00c4099550.js"></script>
-<script id="walk-play.js" defer src="/campus/walk-play-57aea90ca7.js"></script>
+<script id="walk-play.js" defer src="/campus/walk-play-609af11f7a.js"></script>
 
 <!--
 The MIT License

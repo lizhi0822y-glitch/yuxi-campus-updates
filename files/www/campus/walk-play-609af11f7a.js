@@ -140,30 +140,64 @@ const paintSoon=()=>new Promise(done=>requestAnimationFrame(()=>done()));
 async function boot(){
  if(!init())return;
  const splash=$('#loading'),caption=$('#loading span');
+ // 单次绘制小块纸张纤维，全屏不做噪声着色。
+ try{
+  const tile=document.createElement('canvas');tile.width=tile.height=116;
+  const g=tile.getContext('2d'),tex=g.createImageData(116,116);
+  for(let i=0,t=314159;i<tex.data.length;i+=4){
+   t=(Math.imul(1664525,t)+1013904223)>>>0;
+   tex.data[i]=48;tex.data[i+1]=28;tex.data[i+2]=11;tex.data[i+3]=t>>>24
+  }
+  g.putImageData(tex,0,0);splash.querySelector('.bookPaper').style.setProperty('--stock','url('+tile.toDataURL()+')')
+ }catch{}
+ const inkLine=splash.querySelector('.writing');
+ const photos=Array.from(splash.querySelectorAll('.campusPrint')),bars=Array.from(splash.querySelectorAll('.folio i'));
+ const trip=splash.querySelector('.tripValue'),digits=trip.querySelector('b');
+ let visible=0,lastStage=0;
+ function changePrint(index){
+  if(index===visible||!photos[index])return;
+  const previous=photos[visible];
+  for(let i=0;i<photos.length;i++){
+   photos[i].classList.toggle('frontPrint',i===index);
+   photos[i].classList.toggle('arriving',i===index);
+   photos[i].classList.toggle('oldPrint',photos[i]===previous);
+   photos[i].setAttribute('aria-hidden',String(i!==index));
+   bars[i].classList.toggle('currentPrint',i===index);
+  }
+  visible=index;
+ }
  function phase(label,progress){
-  caption.textContent=label;
-  splash.style.setProperty('--complete',String(progress));
+  let p=Math.max(0,Math.min(1,progress));
+  const next=p>=.81?3:p>=.59?2:p>=.40?1:0;
+  if(lastStage!==next){changePrint(next);lastStage=next}
+  const val=String(Math.round(100*p));
+  if(digits.textContent!==val){
+   digits.textContent=val;
+   trip.setAttribute('aria-valuenow',val);
+   inkLine.style.strokeDashoffset=String(100-Number(val))
+  }
+  if(caption.textContent!==label)caption.textContent=label
  }
  // 分帧建模，沿用同样的顺序和随机种子，准备好首帧后再开放入口。
  const stage=async(label,progress)=>{
   phase(label,progress);await paintSoon();await new Promise(resolve=>setTimeout(resolve,0))
  };
- optics.init();phase('正在读取校园材质',.035);
+ optics.init();phase('载入校园',.035);
  await Promise.all([document.fonts.load('42px Ink','重返附中').catch(()=>null),
-  loadSurfaces((n,count)=>phase('正在读取校园材质　'+n+' / '+count,.035+.365*n/count))]);
- await stage('正在准备石材、墙面和玻璃',.42);
+  loadSurfaces((n,count)=>phase('载入校园',.035+.365*n/count))]);
+ await stage('载入校园',.42);
  materials();siteMaterials();for(let k in M)M[k].userData.tag=k;
- await stage('正在生成树冠和天空',.49);
+ await stage('绘制树影',.49);
  natureMat();makeSky();seed=32017;
- await stage('正在搭建校门和长阶',.56);buildWest();
- await stage('正在搭建至学楼和庭院',.65);buildStudy();
- await stage('正在铺设山路和球场',.73);buildMountain();flutter();
- await stage('正在计算光影和可见范围',.81);optimizeWorld();
- await stage('正在准备校园地图',.89);setQuality(quality);setTime(1);setup();Kart58.init();Table62.init();
+ await stage('搭建长阶',.56);buildWest();
+ await stage('搭建教学楼',.65);buildStudy();
+ await stage('铺设山路',.73);buildMountain();flutter();
+ await stage('计算光影',.81);optimizeWorld();
+ await stage('展开地图',.89);setQuality(quality);setTime(1);setup();Kart58.init();Table62.init();
  if(compatibility.loadChoice()&&quality!==2){
-  await stage('正在准备兼容绘制',.92);await compatibility.prepare();
+  await stage('展开地图',.92);await compatibility.prepare();
  }
- await stage('正在绘制校门',.96);
+ await stage('打开校门',.96);
  $('#meter').hidden=!showFps;
  addEventListener('resize',()=>{resize();invalidate()});document.addEventListener('visibilitychange',invalidate);
  const openView=()=>{
@@ -309,6 +343,6 @@ async function boot(){
  };
  addEventListener('hashchange',openView);
  if(window.__tryTT62)Table62.start();else if(firstLetter())openPanel('letter');else openView();
- onRefresh();phase('准备就绪',1);$('#enter').disabled=false;$('#loading').style.opacity=0;setTimeout(()=>{$('#loading').hidden=true},550);
+ onRefresh();phase('就绪',1);$('#enter').disabled=false;$('#loading').style.opacity=0;setTimeout(()=>{$('#loading').hidden=true},550);
 }
 boot().catch(e=>{$('#loading span').textContent='校园载入中断，请检查网络。';const retry=document.createElement('button');retry.textContent='重新载入';retry.onclick=()=>location.reload();$('#loading').append(retry);console.error(e)})

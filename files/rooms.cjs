@@ -154,8 +154,13 @@ function campusRooms52(){
    repeat:typeof opt.repeat==='boolean'?opt.repeat:current.repeat,at:now,start:now-(restart?0:current.ms)};
   r.rev++;return true;
  }
+ // The existing bounds plus the west approach, in the same frame as Gate.
+ function onWest(x,z){
+  const a=-.823,c=Math.cos(a),s=Math.sin(a),u=(x+162.7)*c+(z-54.25)*s,v=(z-54.25)*c-(x+162.7)*s;
+  return u>=-211&&u<=-54&&v>=-53&&v<=(u< -115?30:1)
+ }
  function pose(v){
-  if(!Array.isArray(v)||v.length!==7||!v.every(Number.isFinite)||v[0]< -245||v[0]>355||v[2]<-59||v[2]>364||v[1]<-60||v[1]>363||!int(v[4],5)||!int(v[5],65536)||!int(v[6],2))return null;
+  if(!Array.isArray(v)||v.length!==7||!v.every(Number.isFinite)||(v[0]< -245&&!onWest(v[0],v[2]))||v[0]>355||v[2]<-59||v[2]>364||v[1]<-60||v[1]>363||!int(v[4],5)||!int(v[5],65536)||!int(v[6],2))return null;
   return v.map((x,i)=>i<4?Math.round((i===3?x%(2*Math.PI):x)*1000)/1000:x);
  }
  function vehicle(a,p){

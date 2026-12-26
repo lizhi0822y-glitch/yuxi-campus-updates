@@ -240,7 +240,19 @@ function wallArt(active=false){
 // descriptive only, never read by the steering, camera or room logic.
 let posterCart,boardTex,wallFace,route,plan,trackCtx,stationPos,action,status,driveHud,nav,bigMap,big,help,isBig=false;
 const centerline=()=>PI/2-Gate.a-.092;
-const mapAt=(x,s)=>[144+1.14*(.93*(x+145)-.368*(s-54)),574-1.14*(.368*(x+145)+.93*(s-54))];
+
+ const mapAt=(x,s)=>{
+  const X=144+1.14*(.93*(x+145)-.368*(s-54));
+  return [X<80?80+.286*(X-80):X,574-1.14*(.368*(x+145)+.93*(s-54))]
+ };
+ let outsideRoads;
+ function streetPaths(){
+  return outsideRoads??=[
+   Array.from({length:46},(_,j)=>Gate.at(20-5*j,roadAxis(20-5*j))),
+   westMapFork(),
+   westMapCross()]
+ }
+ 
 function poly(g,pts,c,w){
  g.lineCap='round';g.lineJoin='round';g.strokeStyle=c;g.lineWidth=w;
  g.beginPath();for(const p of pts)g.lineTo(...p);g.stroke()
@@ -255,7 +267,8 @@ function makeMap(){
    hill(x,y,12,'#90c49f');hill(x+5,y-5,10,'#8bb995')
  }
  hill(700,109,109,'#a9d3ae');hill(738,276,112,'#b7dfba');
- for(let a of [westLane,roseRoad,flowerTop,dormStreet,bathLane])poly(g,a.map(p=>mapAt(...p)),'#faf9e9',8);
+ for(let a of [westLane,roseRoad,flowerTop,dormStreet,bathLane,...streetPaths()])poly(g,a.map(p=>mapAt(...p)),'#faf9e9',8);
+ poly(g,eastRoadMap().map(p=>mapAt(...p)),'#fdf9e8',9);
  poly(g,[[-130,30],[-30,8],[36,23],[72,85],[134,143],[301,133]].map(p=>mapAt(...p)),'#c1cbc0',13);
  function block(x,s,w,d,angle,col,stadium=false){
   g.save();g.translate(...mapAt(x,s));g.rotate(-.377-angle);g.scale(1.14,1.14);
@@ -490,7 +503,7 @@ function obstructed(x,y,s,r){
 }
 function fit(x,s,feet,rot,pad=0){
  hit.x=hit.s=0;
- if(x< -244||x>354||s< -58||s>363)return;
+ if((x< -244&&!westOpen(x,s))||x>354||s< -58||s>363)return;
  const y=surfaceY(x,s,feet);
  if(!Number.isFinite(y)||abs(y-feet)>.234||obstructed(x,y,s,.515+pad))return;
  const a=sin(rot),b=cos(rot);
@@ -626,7 +639,11 @@ function roadStops(){
    }
   }
  };
+ add(eastRoadMap().slice(0,62),4.31);
  add(route,0);add(flowerTop.filter(p=>p[0]>=117),39.5);
+ // Retain the campus route and add safe return positions on each carriageway.
+ for(let side of [-1,1])add(Array.from({length:50},(_,i)=>{const x=-4-4*i;return Gate.at(x,roadAxis(x)+side*2.1)}),0);
+ add(westMapFork(),streetY(-96))
  return stops
 }
 function freeFor(c,margin=.12){
@@ -779,7 +796,7 @@ function mini(c){
  g.rotate(-c.heading);
  g.fillStyle='#deecdb';g.fillRect(-180,-180,360,360);
  const pix=(x,s)=>[(x-c.x)*1.37,(c.s-s)*1.37];
- for(const a of [westLane,roseRoad,flowerTop,dormStreet,bathLane])poly(g,a.map(p=>pix(...p)),'#fefefa',6);
+ for(const a of [westLane,roseRoad,flowerTop,dormStreet,bathLane,...streetPaths()])poly(g,a.map(p=>pix(...p)),'#fefefa',6);
  const path=route.map(p=>pix(...p));poly(g,path,'#fff',14);poly(g,path,'#e05e42',7.5);
  for(let j=2;j<path.length-2;j+=15){
    const [x,y]=path[j],[u,v]=path[j+1];if(hypot(x,y)>86)continue;
